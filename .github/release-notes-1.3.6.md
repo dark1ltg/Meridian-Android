@@ -1,4 +1,4 @@
-Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) page (refreshed **2026-12-02**, **versionCode 163**).
+Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) page (refreshed **2026-12-02**, **versionCode 164**).
 
 ## Downloads
 
@@ -14,11 +14,16 @@ sha256sum -c Meridian-1.3.6-arm64.apk.sha256
 adb install -r Meridian-1.3.6-arm64.apk
 ```
 
+## What’s new in versionCode 164
+
+- Why this track only says a DEEP pick “matters to you” when love, pin, or importance say so (same rule as NOW)
+- NOW stays occupied whenever the neighborhood has tracks, including a single mismatch
+
 ## What’s new in versionCode 163
 
 - Mood map dig-in goes to ~10×; once dug in, pinch the ring to resize, pinch or drag elsewhere to zoom and pan
-- Pins stay in NOW; loved tracks never become FILL; NOW stays occupied whenever the neighborhood has tracks
-- Why this track only says NOW or DEEP “matters to you” when love, pin, or importance say so
+- Pins stay in NOW; loved tracks never become FILL; a full neighborhood keeps one NOW box
+- Why this track only says a NOW pick “matters to you” when it actually does
 
 ## What’s new in versionCode 162
 
@@ -59,7 +64,7 @@ Full feature overview: [README](https://github.com/dark1ltg/Meridian-Android#hig
 
 ## Notes
 
-- Minimum **Android 8.0 (API 26)**; **versionCode 163** / versionName 1.3.6
+- Minimum **Android 8.0 (API 26)**; **versionCode 164** / versionName 1.3.6
 - arm64-v8a only (Titan 2 / modern phones)
 - Signed with the public sideload key in `android/keystore/` (cert SHA-256 `4af7989ae094e7a5baa426613cdfa67cff09a6082fa18f4997144647b50c28e9`)
 - Listen prefers **native PCM** (`libmeridian_pcm.so`), then **MediaCodec**, then **Media3 FFmpeg** when the platform codec cannot open the file

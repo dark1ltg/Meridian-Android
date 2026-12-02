@@ -7,17 +7,21 @@ All notable Meridian releases are listed here.
 
 ## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-02
 
-Published on this repo’s Releases page (**versionCode 163** / versionName 1.3.6). Feature overview: [README](README.md).
+Published on this repo’s Releases page (**versionCode 164** / versionName 1.3.6). Feature overview: [README](README.md).
 
 - **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `723e2f5fba13d393be2dcbd033c77962c49152ed4b8106f17451c9eb72f5dc0c`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
 - **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `35738b7f77e28017a203a227f42b773e7d760e571103d12531895e852ec5c4f9`) — full tree at the release commit
 
 Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
 
+### versionCode 164
+- **Why this track**: DEEP only says “matters to you” when love, pin, or importance say so (same rule as NOW)
+- **Matrix**: NOW stays occupied whenever the neighborhood has tracks, including a single mismatch
+
 ### versionCode 163
 - **Map dig-in**: pinch outside the lens zooms toward your fingers up to ~10× (was 5×). Once dug in, pinch the ring to resize; pinch or drag elsewhere to zoom and pan. Pan cannot slide the sky off-screen; the nebula wallpaper moves with the map
-- **Matrix overlay**: pins stay in NOW; loved tracks can wait in DEEP but never become FILL; NOW stays occupied whenever the neighborhood has tracks
-- **Why this track**: NOW and DEEP only say “matters to you” when love, pin, or importance say so
+- **Matrix overlay**: pins stay in NOW; loved tracks can wait in DEEP but never become FILL; a full neighborhood keeps one NOW box so it does not look empty
+- **Why this track**: NOW only says it “matters to you” when love, pin, or importance say so
 
 ### versionCode 162
 - **Matrix urgency**: NOW / DEEP / FILL / SHELF still start from the lens neighborhood, then split importance (how much the track matters) from urgency (whether it fits this moment). Loved-but-not-now tracks leave NOW for DEEP; on-lens filler that matches the mode goes to FILL
