@@ -1,4 +1,4 @@
-Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) page (refreshed **2026-12-02**, **versionCode 162**).
+Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) page (refreshed **2026-12-02**, **versionCode 163**).
 
 ## Downloads
 
@@ -13,6 +13,12 @@ Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://
 sha256sum -c Meridian-1.3.6-arm64.apk.sha256
 adb install -r Meridian-1.3.6-arm64.apk
 ```
+
+## What’s new in versionCode 163
+
+- Mood map dig-in goes to ~10×; once dug in, pinch the ring to resize, pinch or drag elsewhere to zoom and pan
+- Pins stay in NOW; loved tracks never become FILL; a full neighborhood keeps one NOW box
+- Why this track only says a NOW pick “matters to you” when it actually does
 
 ## What’s new in versionCode 162
 
@@ -47,13 +53,13 @@ adb install -r Meridian-1.3.6-arm64.apk
 
 ## Product (stable across 1.3.6)
 
-Mood map with dig-in zoom · on-device Listen (play stays live) · Renew / Play Context · NOW/DEEP/FILL/SHELF matrix · ~3s crossfade · play continues in other apps · Now Playing / lockscreen skip · SAF + MediaStore import (artist/album, 50k cap) · Focus/Wander/Charge/Dim · honest “why”
+Mood map with dig-in zoom up to ~10× · on-device Listen (play stays live) · Renew / Play Context · NOW/DEEP/FILL/SHELF matrix · ~3s crossfade · play continues in other apps · Now Playing / lockscreen skip · SAF + MediaStore import (artist/album, 50k cap) · Focus/Wander/Charge/Dim · honest “why”
 
 Full feature overview: [README](https://github.com/dark1ltg/Meridian-Android#highlights) · history: [CHANGELOG](https://github.com/dark1ltg/Meridian-Android/blob/main/CHANGELOG.md)
 
 ## Notes
 
-- Minimum **Android 8.0 (API 26)**; **versionCode 162** / versionName 1.3.6
+- Minimum **Android 8.0 (API 26)**; **versionCode 163** / versionName 1.3.6
 - arm64-v8a only (Titan 2 / modern phones)
 - Signed with the public sideload key in `android/keystore/` (cert SHA-256 `4af7989ae094e7a5baa426613cdfa67cff09a6082fa18f4997144647b50c28e9`)
 - Listen prefers **native PCM** (`libmeridian_pcm.so`), then **MediaCodec**, then **Media3 FFmpeg** when the platform codec cannot open the file

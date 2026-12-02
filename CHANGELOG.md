@@ -7,12 +7,17 @@ All notable Meridian releases are listed here.
 
 ## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-02
 
-Published on this repo’s Releases page (**versionCode 162** / versionName 1.3.6). Feature overview: [README](README.md).
+Published on this repo’s Releases page (**versionCode 163** / versionName 1.3.6). Feature overview: [README](README.md).
 
 - **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `3a646afa67190ab20eb97f5f61f641349e4c4af0f6ef6cf17be6072675d24411`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
 - **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `35e3da67b460f778ca5eb869181b94fc5d057ad449b85b8a5414512c58450ecc`) — full tree at the release commit
 
 Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
+
+### versionCode 163
+- **Map dig-in**: pinch outside the lens zooms toward your fingers up to ~10× (was 5×). Once dug in, pinch the ring to resize; pinch or drag elsewhere to zoom and pan. Pan cannot slide the sky off-screen; the nebula wallpaper moves with the map
+- **Matrix overlay**: pins stay in NOW; loved tracks can wait in DEEP but never become FILL; a full neighborhood keeps one NOW box so it does not look empty
+- **Why this track**: NOW only says it “matters to you” when love, pin, or importance say so
 
 ### versionCode 162
 - **Matrix urgency**: NOW / DEEP / FILL / SHELF still start from the lens neighborhood, then split importance (how much the track matters) from urgency (whether it fits this moment). Loved-but-not-now tracks leave NOW for DEEP; on-lens filler that matches the mode goes to FILL
