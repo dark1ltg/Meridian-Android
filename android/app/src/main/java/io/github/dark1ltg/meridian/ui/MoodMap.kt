@@ -40,6 +40,7 @@ import io.github.dark1ltg.meridian.data.TrackRow
 import io.github.dark1ltg.meridian.ui.theme.LowTrust
 import io.github.dark1ltg.meridian.ui.theme.quadrantColor
 import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.min
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
