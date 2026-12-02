@@ -16,7 +16,7 @@ adb install -r Meridian-1.3.6-arm64.apk
 
 ## What’s new in versionCode 165
 
-- Dig in until titles appear, hold a title about a second (phone ticks when you can drag), then pin — dragging a star no longer steals pan or the lens
+- Dig in until titles appear, hold a title about a second (phone ticks when you can drag), then drag to pin — or lift after the tick to pin in place. Packed stars whose titles were dropped still pin if you hold the star
 
 ## What’s new in versionCode 164
 
@@ -62,7 +62,7 @@ adb install -r Meridian-1.3.6-arm64.apk
 
 ## Product (stable across 1.3.6)
 
-Mood map with dig-in zoom up to ~10× · hold a zoomed-in title ~1s (tick) then drag to pin · on-device Listen (play stays live) · Renew / Play Context · NOW/DEEP/FILL/SHELF matrix · ~3s crossfade · play continues in other apps · Now Playing / lockscreen skip · SAF + MediaStore import (artist/album, 50k cap) · Focus/Wander/Charge/Dim · honest “why”
+Mood map with dig-in zoom up to ~10× · hold a zoomed-in title ~1s (tick) then drag or lift to pin · on-device Listen (play stays live) · Renew / Play Context · NOW/DEEP/FILL/SHELF matrix · ~3s crossfade · play continues in other apps · Now Playing / lockscreen skip · SAF + MediaStore import (artist/album, 50k cap) · Focus/Wander/Charge/Dim · honest “why”
 
 Full feature overview: [README](https://github.com/dark1ltg/Meridian-Android#highlights) · history: [CHANGELOG](https://github.com/dark1ltg/Meridian-Android/blob/main/CHANGELOG.md)
 

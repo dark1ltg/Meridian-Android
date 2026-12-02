@@ -93,6 +93,87 @@ class MoodMapMathTest {
     }
 
     @Test
+    fun pinFollowsStarNotTitleGrab() {
+        val w = 400f
+        val h = 400f
+        val pan = Offset.Zero
+        val zoom = 2f
+        val star = Offset(200f, 200f)
+        val grab = Offset(260f, 180f)
+        val still = pinMoodFromGrab(star, grab, grab, w, h, pan, zoom)
+        val atStar = screenToMood(star, w, h, pan, zoom)
+        assertEquals(atStar.first, still.first, 0.002f)
+        assertEquals(atStar.second, still.second, 0.002f)
+        val finger = screenToMood(grab, w, h, pan, zoom)
+        assertTrue(kotlin.math.abs(still.first - finger.first) > 0.01f)
+        val moved = pinMoodFromGrab(star, grab, Offset(280f, 180f), w, h, pan, zoom)
+        assertTrue(moved.first > still.first)
+    }
+
+    @Test
+    fun unlabeledStarCanBeHeldWhenTitleDropped() {
+        val labeled = row(1, 0.5f, 0.5f).copy(title = "Shown")
+        val dropped = row(2, 0.62f, 0.5f).copy(title = "Hidden")
+        val labels = listOf(
+            PlacedStarLabel(
+                starId = 1,
+                anchor = moodToPx(0.5f, 0.5f, 400f, 400f, Offset.Zero, 2f),
+                drawAt = Offset(210f, 190f),
+                title = "Shown",
+            ),
+        )
+        val droppedPos = moodToPx(0.62f, 0.5f, 400f, 400f, Offset.Zero, 2f)
+        val held = unlabeledStarHoldTarget(
+            droppedPos,
+            listOf(labeled, dropped),
+            labels,
+            400f,
+            400f,
+            Offset.Zero,
+            2f,
+            compact = false,
+        )
+        assertEquals(2, held?.starId)
+        val labeledPos = moodToPx(0.5f, 0.5f, 400f, 400f, Offset.Zero, 2f)
+        assertNull(
+            unlabeledStarHoldTarget(
+                labeledPos,
+                listOf(labeled, dropped),
+                labels,
+                400f,
+                400f,
+                Offset.Zero,
+                2f,
+                compact = false,
+            ),
+        )
+        assertNull(
+            unlabeledStarHoldTarget(
+                droppedPos,
+                listOf(labeled, dropped),
+                labels,
+                400f,
+                400f,
+                Offset.Zero,
+                1f,
+                compact = false,
+            ),
+        )
+        assertNull(
+            unlabeledStarHoldTarget(
+                droppedPos,
+                listOf(labeled, dropped),
+                labels,
+                400f,
+                400f,
+                Offset.Zero,
+                2f,
+                compact = true,
+            ),
+        )
+    }
+
+    @Test
     fun hitStarLabelUsesPlacedTitleBox() {
         val star = row(7, 0.5f, 0.5f).copy(title = "Held Title")
         val placed = placeStarLabels(listOf(Offset(200f, 200f) to star), maxLabels = 4)

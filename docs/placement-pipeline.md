@@ -71,7 +71,7 @@ Full multi-window listens **steer** the queue more; seed-only / intro-only liste
 ### 6. Save (pins stay put)
 
 The star’s position is written to the library.  
-If you **pinned** a star (on Android: dig in until the title appears, hold the title about a second until the phone ticks, then drag), analyze will not overwrite that pin.
+If you **pinned** a star (on Android: dig in until the title appears, hold the title about a second until the phone ticks, then drag — or lift after the tick to pin in place; hold the star itself if its title was dropped), analyze will not overwrite that pin.
 
 **Rescan does not wipe a real listen:** clearing `analyzed` to re-queue decode still preserves valence/energy (and related PCM fields) when prior brightness/flux clues are still on the row. Stars stay where the last successful listen put them until a new decode replaces them.
 

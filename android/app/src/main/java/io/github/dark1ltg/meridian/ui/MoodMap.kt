@@ -160,11 +160,6 @@ fun MoodMap(
                     var localPan = pan
                     var localZoom = zoom
                     val star = nearest(stars, down.position, size.width, size.height, 44f, localPan, localZoom)
-                    if (star != null) {
-                        val sp = moodToPx(star.valence, star.energy, w, h, localPan, localZoom)
-                        hover = sp to "${star.title} · ${star.artist}"
-                        latestOnHover.value(hover!!.second)
-                    }
                     val lensPx = moodToPx(aim.x, aim.y, w, h, localPan, localZoom)
                     val rr = lensHitRadiusPx(aim.radius, w, h, localZoom)
                     val onLens = pointerMovesLens(
@@ -176,15 +171,33 @@ fun MoodMap(
                         zoom = localZoom,
                         compact = compact,
                     )
-                    // Titles appear at ~1.6× while the whole lens disk still grabs until 1.7×.
-                    // A title under the finger wins so pin-hold works as soon as names show.
-                    val holdTarget = hitStarLabel(
-                        down.position,
-                        collectStarLabels(stars, w, h, localPan, localZoom, compact),
-                    )
+                    val labels = collectStarLabels(stars, w, h, localPan, localZoom, compact)
+                    // Title under the finger wins (even inside the lens). A packed star
+                    // whose title was dropped can still be held on the star itself.
+                    val holdTarget = hitStarLabel(down.position, labels)
+                        ?: unlabeledStarHoldTarget(
+                            pos = down.position,
+                            stars = stars,
+                            labels = labels,
+                            w = w,
+                            h = h,
+                            pan = localPan,
+                            zoom = localZoom,
+                            compact = compact,
+                        )
                     val nearLens = lensGrabActive(onLens = onLens, holdingTitle = holdTarget != null)
+                    if (holdTarget != null) {
+                        hover = holdTarget.anchor to holdTarget.title
+                        latestOnHover.value(holdTarget.title)
+                    } else if (star != null) {
+                        val sp = moodToPx(star.valence, star.energy, w, h, localPan, localZoom)
+                        hover = sp to "${star.title} · ${star.artist}"
+                        latestOnHover.value(hover!!.second)
+                    }
                     var pinId: Int? = null
-                    var lastPin = screenToMood(down.position, w, h, localPan, localZoom)
+                    var lastPin = holdTarget?.let {
+                        screenToMood(it.anchor, w, h, localPan, localZoom)
+                    } ?: screenToMood(down.position, w, h, localPan, localZoom)
                     var moved = false
                     var travel = 0f
                     var aimed = false
@@ -194,6 +207,7 @@ fun MoodMap(
                     val playId = holdTarget?.starId ?: star?.id
                     fun armTitlePin(held: PlacedStarLabel) {
                         pinId = held.starId
+                        lastPin = screenToMood(held.anchor, w, h, localPan, localZoom)
                         hover = held.anchor to held.title
                         latestOnHover.value(held.title)
                         performPinHoldHaptic(latestHaptic.value)
@@ -207,9 +221,9 @@ fun MoodMap(
                             } else {
                                 Long.MAX_VALUE
                             }
-                            if (waitingHold && remaining <= 0L) {
-                                val held = holdTarget ?: continue
-                                armTitlePin(held)
+                            val heldForArm = holdTarget
+                            if (waitingHold && remaining <= 0L && heldForArm != null) {
+                                armTitlePin(heldForArm)
                                 continue
                             }
                             val event = if (waitingHold) {
@@ -302,8 +316,28 @@ fun MoodMap(
                                     }
                                 }
                                 if (pinId != null) {
-                                    lastPin = screenToMood(p, w, h, localPan, localZoom)
-                                    hover = p to (holdTarget?.title ?: hover?.second ?: "")
+                                    val held = holdTarget
+                                    lastPin = if (held != null) {
+                                        pinMoodFromGrab(
+                                            starAnchor = held.anchor,
+                                            grab = down.position,
+                                            current = p,
+                                            w = w,
+                                            h = h,
+                                            pan = localPan,
+                                            zoom = localZoom,
+                                        )
+                                    } else {
+                                        screenToMood(p, w, h, localPan, localZoom)
+                                    }
+                                    hover = if (held != null) {
+                                        Offset(
+                                            held.anchor.x + (p.x - down.position.x),
+                                            held.anchor.y + (p.y - down.position.y),
+                                        ) to held.title
+                                    } else {
+                                        p to (hover?.second ?: "")
+                                    }
                                     latestOnHover.value(hover!!.second)
                                 } else if (nearLens || compact) {
                                     val mood = screenToMood(p, w, h, localPan, localZoom)
@@ -334,9 +368,9 @@ fun MoodMap(
                         hover = null
                         latestOnHover.value("")
                     }
-                    if (pinId != null && moved) {
+                    if (pinId != null) {
                         latestOnPin.value(pinId, lastPin.first, lastPin.second)
-                    } else if (pinId == null && !moved && !aimed && playId != null) {
+                    } else if (!moved && !aimed && playId != null) {
                         latestOnPlay.value(playId)
                     }
                 }
@@ -647,6 +681,46 @@ internal fun starLabelBox(placed: PlacedStarLabel): Rect {
 
 internal fun hitStarLabel(pos: Offset, labels: List<PlacedStarLabel>): PlacedStarLabel? {
     return labels.asReversed().firstOrNull { starLabelBox(it).contains(pos) }
+}
+
+/**
+ * Packed clusters drop some titles. Hold the unlabeled star itself once names
+ * are in play — not a labeled star's body (that would steal pan again).
+ */
+internal fun unlabeledStarHoldTarget(
+    pos: Offset,
+    stars: List<TrackRow>,
+    labels: List<PlacedStarLabel>,
+    w: Float,
+    h: Float,
+    pan: Offset,
+    zoom: Float,
+    compact: Boolean,
+    maxPx: Float = 44f,
+): PlacedStarLabel? {
+    if (compact || !MapLod.shouldLabel(zoom)) return null
+    val star = nearest(stars, pos, w.toInt(), h.toInt(), maxPx, pan, zoom) ?: return null
+    if (labels.any { it.starId == star.id }) return null
+    val anchor = moodToPx(star.valence, star.energy, w, h, pan, zoom)
+    val title = star.title.take(22).ifBlank { "·" }
+    return PlacedStarLabel(starId = star.id, anchor = anchor, drawAt = anchor, title = title)
+}
+
+/** Drag from the star, not the title box, so the star does not jump to its label. */
+internal fun pinMoodFromGrab(
+    starAnchor: Offset,
+    grab: Offset,
+    current: Offset,
+    w: Float,
+    h: Float,
+    pan: Offset,
+    zoom: Float,
+): Pair<Float, Float> {
+    val dragged = Offset(
+        starAnchor.x + (current.x - grab.x),
+        starAnchor.y + (current.y - grab.y),
+    )
+    return screenToMood(dragged, w, h, pan, zoom)
 }
 
 /** Screen-px lens hit/draw radius — grows with zoom but capped so dig-in stays usable. */
