@@ -167,7 +167,7 @@ fun MoodMap(
                     }
                     val lensPx = moodToPx(aim.x, aim.y, w, h, localPan, localZoom)
                     val rr = lensHitRadiusPx(aim.radius, w, h, localZoom)
-                    val nearLens = pointerMovesLens(
+                    val onLens = pointerMovesLens(
                         dist = hypot(
                             (down.position.x - lensPx.x).toDouble(),
                             (down.position.y - lensPx.y).toDouble(),
@@ -176,14 +176,13 @@ fun MoodMap(
                         zoom = localZoom,
                         compact = compact,
                     )
-                    val holdTarget = if (!nearLens) {
-                        hitStarLabel(
-                            down.position,
-                            collectStarLabels(stars, w, h, localPan, localZoom, compact),
-                        )
-                    } else {
-                        null
-                    }
+                    // Titles appear at ~1.6× while the whole lens disk still grabs until 1.7×.
+                    // A title under the finger wins so pin-hold works as soon as names show.
+                    val holdTarget = hitStarLabel(
+                        down.position,
+                        collectStarLabels(stars, w, h, localPan, localZoom, compact),
+                    )
+                    val nearLens = lensGrabActive(onLens = onLens, holdingTitle = holdTarget != null)
                     var pinId: Int? = null
                     var lastPin = screenToMood(down.position, w, h, localPan, localZoom)
                     var moved = false
@@ -597,8 +596,11 @@ internal fun shouldHitTestStars(aimingLens: Boolean, pinning: Boolean): Boolean 
 }
 
 /** Pin after a ~1s hold on a zoomed-in title — not a drag on the star itself. */
-internal fun shouldLatchStarPin(nearLens: Boolean, holdArmed: Boolean): Boolean {
-    return holdArmed && !nearLens
+internal fun shouldLatchStarPin(holdArmed: Boolean): Boolean = holdArmed
+
+/** Title under the finger wins; otherwise the lens disk/ring can still grab. */
+internal fun lensGrabActive(onLens: Boolean, holdingTitle: Boolean): Boolean {
+    return onLens && !holdingTitle
 }
 
 /** Tick when the hold takes so the finger knows the star can move. */

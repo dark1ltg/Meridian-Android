@@ -82,11 +82,14 @@ class MoodMapMathTest {
 
     @Test
     fun titleHoldArmsPinNotStarDrag() {
-        assertFalse(shouldLatchStarPin(nearLens = false, holdArmed = false))
-        assertTrue(shouldLatchStarPin(nearLens = false, holdArmed = true))
-        assertFalse(shouldLatchStarPin(nearLens = true, holdArmed = true))
+        assertFalse(shouldLatchStarPin(holdArmed = false))
+        assertTrue(shouldLatchStarPin(holdArmed = true))
         assertEquals(1000L, MapLod.PIN_HOLD_MS)
         assertEquals(HapticFeedbackType.LongPress, PIN_HOLD_HAPTIC)
+        assertTrue(MapLod.LABEL_START < MapLod.RING_GRAB_ZOOM)
+        assertFalse(lensGrabActive(onLens = true, holdingTitle = true))
+        assertTrue(lensGrabActive(onLens = true, holdingTitle = false))
+        assertFalse(lensGrabActive(onLens = false, holdingTitle = true))
     }
 
     @Test
