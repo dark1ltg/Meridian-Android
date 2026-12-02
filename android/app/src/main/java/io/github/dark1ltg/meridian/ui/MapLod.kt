@@ -7,7 +7,7 @@ package io.github.dark1ltg.meridian.ui
 object MapLod {
     const val ZOOM_MIN = 1f
     /** Dig into dense clusters without leaving the map shell. */
-    const val ZOOM_MAX = 5f
+    const val ZOOM_MAX = 10f
     const val LABEL_START = 1.55f
     /** Past this, bloom only selected — fill/shelf stay plain for dense dig-in. */
     const val DEEP_ZOOM = 3.2f
@@ -52,7 +52,7 @@ object MapLod {
     /** Soften wash as you dig in so star cores stay readable at 60 fps. */
     fun galaxyAlpha(zoom: Float): Float = (1.15f - (zoom - 1f) * 0.22f).coerceIn(0.22f, 1f)
 
-    /** Cap point size growth so 5× dig-in does not explode overdraw. */
+    /** Cap point size growth so 10× dig-in does not explode overdraw. */
     fun starSizeScale(zoom: Float): Float = (0.85f + zoom * 0.12f).coerceAtMost(1.35f)
 
     fun shouldLabel(zoom: Float): Boolean = zoom >= LABEL_START

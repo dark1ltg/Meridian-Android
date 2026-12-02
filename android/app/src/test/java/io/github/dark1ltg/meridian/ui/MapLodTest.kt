@@ -14,7 +14,9 @@ class MapLodTest {
 
     @Test
     fun digInZoomCeiling() {
-        assertEquals(MapLod.ZOOM_MAX, MapLod.clampZoom(9f), 0.0001f)
+        assertEquals(10f, MapLod.ZOOM_MAX, 0.0001f)
+        assertEquals(MapLod.ZOOM_MAX, MapLod.clampZoom(12f), 0.0001f)
+        assertEquals(9f, MapLod.clampZoom(9f), 0.0001f)
         assertEquals(MapLod.ZOOM_MIN, MapLod.clampZoom(0.2f), 0.0001f)
         assertEquals(4.2f, MapLod.clampZoom(4.2f), 0.0001f)
     }
