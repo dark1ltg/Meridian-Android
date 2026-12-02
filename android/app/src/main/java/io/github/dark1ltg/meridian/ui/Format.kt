@@ -57,7 +57,7 @@ fun queueSourceLine(queueStale: Boolean, bandLabel: String): String {
 }
 
 fun emptyMatrixCopy(quadrant: String): String = when (quadrant.trim().uppercase()) {
-    "NOW" -> "Nothing closest yet"
+    "NOW" -> "Nothing for this moment yet"
     "DEEP" -> "Nothing to sit with yet"
     "FILL" -> "Nothing filling yet"
     "SHELF" -> "Nothing parked yet"

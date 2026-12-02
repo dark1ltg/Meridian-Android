@@ -5,14 +5,18 @@ All notable Meridian releases are listed here.
 - **Android APK:** [dark1ltg/Meridian-Android/releases](https://github.com/dark1ltg/Meridian-Android/releases)
 - **Linux AppImage:** [dark1ltg/Meridian/releases](https://github.com/dark1ltg/Meridian/releases)
 
-## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-11-12
+## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-02
 
-Published on this repo’s Releases page (**versionCode 161** / versionName 1.3.6). Feature overview: [README](README.md).
+Published on this repo’s Releases page (**versionCode 162** / versionName 1.3.6). Feature overview: [README](README.md).
 
 - **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `66eb5fd7871634f6eddded056bbc4b22b33c35201e83351b706c3130a0a802a4`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
 - **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `597dd99e89ff1526afc75c8d6d7502a59c7b8050d6dff7705d0d9fb2003ea825`) — full tree at the release commit
 
 Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
+
+### versionCode 162
+- **Matrix urgency**: NOW / DEEP / FILL / SHELF still start from the lens neighborhood, then split importance (how much the track matters) from urgency (whether it fits this moment). Loved-but-not-now tracks leave NOW for DEEP; on-lens filler that matches the mode goes to FILL
+- **Why this track**: copy names “this moment” vs “matters to you”; Android snapshots include the urgency score
 
 ### versionCode 161
 - **Skip during fade**: Next while A→B is overlapping skips B (the incoming song), not a no-op on A; repeating the incoming id does not abort the ~3s fade

@@ -32,7 +32,7 @@ class CopyTest {
     @Test
     fun emptyMatrixCopyExplainsEachBand() {
         assertEquals("Nothing parked yet", emptyMatrixCopy("SHELF"))
-        assertEquals("Nothing closest yet", emptyMatrixCopy("NOW"))
+        assertEquals("Nothing for this moment yet", emptyMatrixCopy("NOW"))
         assertEquals("Nothing to sit with yet", emptyMatrixCopy("DEEP"))
         assertEquals("Nothing filling yet", emptyMatrixCopy("FILL"))
     }

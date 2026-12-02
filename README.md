@@ -2,7 +2,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Android 8+](https://img.shields.io/badge/Android-8.0%2B-green.svg)](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)
-[![Latest](https://img.shields.io/badge/release-v1.3.6%20·%20vc161-informational.svg)](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)
+[![Latest](https://img.shields.io/badge/release-v1.3.6%20·%20vc162-informational.svg)](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)
 
 **Your library is a night sky. Navigate by feel.**
 
@@ -36,7 +36,7 @@ Meridian takes a short listen of each song (intro / mid / late), then places it 
 Point the lens, then play what lives there. **Renew queue** rebuilds from the current listen matrix (not shuffle). **Play Context** syncs a stale queue to where you’re aiming without restarting the song that’s already playing. Modes — Focus, Wander, Charge, Dim — steer how adventurous the next picks feel. The Queue tab keeps a mini-player above the tabs so skip/pause stay in reach.
 
 ### Matrix on the sky
-The Context tab shows NOW / DEEP / FILL / SHELF bands over the night sky — what’s close to the lens, what deepens the set, what fills gaps, what’s on the shelf. Each band card keeps the 2×2 size and scrolls when that neighborhood is fuller than the box. Empty bands say so in words (“Nothing parked yet”), not a dash.
+The Context tab shows NOW / DEEP / FILL / SHELF bands over the night sky. The lens still picks the neighborhood; the boxes then split **importance** (how much a track matters to you) from **urgency** (whether it fits this moment). NOW is both; DEEP is important but not now; FILL is this moment, lighter; SHELF is parked. Each band card keeps the 2×2 size and scrolls when that neighborhood is fuller than the box. Empty bands say so in words (“Nothing parked yet”), not a dash.
 
 ### Playback that stays with you
 ~3s dual-deck crossfade between tracks. Play keeps going when you switch apps; it pauses for calls, alarms, and other media. Navigation voice prompts duck the volume instead of stopping. Play and skip during a call wait until the call ends; Pause during a call does not let music come back on the line. Play after another music app still works. Next during a crossfade counts the song you are still hearing. Map and Queue mini-players, Now Playing, lockscreen, and notification Previous / Pause / Next all move the queue. Long titles wrap to two lines on the mini-player. Skip, previous, and finish teach the map without leaving the phone. Play after a cold start loads the last current track.
@@ -45,7 +45,7 @@ The Context tab shows NOW / DEEP / FILL / SHELF bands over the night sky — wha
 Allow Music / MediaStore, or add folders with the system picker (SAF). Folder-only libraries still open after a cold start. Remove a folder and its tracks and grant leave with it. Unreadable files are skipped until a playable one opens. Shared-storage tracks keep artist, album, and duration. Import warns if a tree is larger than 50,000 files.
 
 ### Honest “why”
-Why this track speaks in plain English: closest to where you aimed, whether it’s a fresh listen, and the time-of-day mode — not raw valence/energy floats. Fit still uses love, pins, play/skip history, and the clock band.
+Why this track speaks in plain English: whether it is right for this moment and whether it matters to you, plus a fresh vs familiar listen and the time-of-day mode — not raw valence/energy floats. Love, pins, play/skip history, and the clock band still feed those scores.
 
 ### Private by design
 Offline only. No telemetry, no account, no cloud sync. GPL-3.0.
@@ -54,7 +54,7 @@ Offline only. No telemetry, no account, no cloud sync. GPL-3.0.
 
 ## Get the app
 
-**Current release:** [v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) · **versionCode 161** · arm64-v8a · Android 8.0+
+**Current release:** [v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) · **versionCode 162** · arm64-v8a · Android 8.0+
 
 | | |
 |---|---|

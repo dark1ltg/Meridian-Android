@@ -112,7 +112,7 @@ fun ContextScreen(
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    MatrixCell("NOW", "Closest", Now, snapshot.now, snapshot.current?.id, onPlay, onOpenWhy, Modifier.weight(1f))
+                    MatrixCell("NOW", "This moment", Now, snapshot.now, snapshot.current?.id, onPlay, onOpenWhy, Modifier.weight(1f))
                     MatrixCell("DEEP", "Sit with", Deep, snapshot.deep, snapshot.current?.id, onPlay, onOpenWhy, Modifier.weight(1f))
                 }
                 Row(
