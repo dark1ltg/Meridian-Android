@@ -80,10 +80,25 @@ class MoodMapMathTest {
     }
 
     @Test
-    fun lensGrabBlocksStarPinLatch() {
-        assertFalse(shouldLatchStarPin(nearLens = true, hasStar = true))
-        assertTrue(shouldLatchStarPin(nearLens = false, hasStar = true))
-        assertFalse(shouldLatchStarPin(nearLens = false, hasStar = false))
+    fun titleHoldArmsPinNotStarDrag() {
+        assertFalse(shouldLatchStarPin(nearLens = false, holdArmed = false))
+        assertTrue(shouldLatchStarPin(nearLens = false, holdArmed = true))
+        assertFalse(shouldLatchStarPin(nearLens = true, holdArmed = true))
+        assertEquals(1000L, MapLod.PIN_HOLD_MS)
+    }
+
+    @Test
+    fun hitStarLabelUsesPlacedTitleBox() {
+        val star = row(7, 0.5f, 0.5f).copy(title = "Held Title")
+        val placed = placeStarLabels(listOf(Offset(200f, 200f) to star), maxLabels = 4)
+        assertEquals(1, placed.size)
+        val box = starLabelBox(placed[0])
+        assertEquals(7, hitStarLabel(box.center, placed)?.starId)
+        assertNull(hitStarLabel(Offset(0f, 0f), placed))
+        assertTrue(collectStarLabels(listOf(star), 400f, 400f, Offset.Zero, 1f, compact = false).isEmpty())
+        val zoomed = collectStarLabels(listOf(star), 400f, 400f, Offset.Zero, 2f, compact = false)
+        assertEquals(1, zoomed.size)
+        assertTrue(collectStarLabels(listOf(star), 400f, 400f, Offset.Zero, 2f, compact = true).isEmpty())
     }
 
     @Test

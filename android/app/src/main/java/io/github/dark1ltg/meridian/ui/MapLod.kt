@@ -11,6 +11,8 @@ object MapLod {
     /** Past this, grab the ring (not the whole disk) so pan/zoom still work. */
     const val RING_GRAB_ZOOM = 1.7f
     const val LABEL_START = 1.55f
+    /** Hold a zoomed-in title this long before drag-to-pin (avoids stealing pan / lens). */
+    const val PIN_HOLD_MS = 1000L
     /** Past this, bloom only selected — fill/shelf stay plain for dense dig-in. */
     const val DEEP_ZOOM = 3.2f
     const val CHROME_START = 1.0f

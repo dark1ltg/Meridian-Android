@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -45,6 +44,7 @@ import kotlin.math.min
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Live lens aim. Mutable fields are Compose state so the ring and HUD can
@@ -148,19 +148,6 @@ fun MoodMap(
         modifier
             .fillMaxSize()
             .pointerInput(compact) {
-                detectTapGestures { pos ->
-                    nearest(
-                        latestStars.value,
-                        pos,
-                        size.width,
-                        size.height,
-                        44f,
-                        pan,
-                        zoom,
-                    )?.let { latestOnPlay.value(it.id) }
-                }
-            }
-            .pointerInput(compact) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val w = size.width.toFloat()
@@ -185,6 +172,14 @@ fun MoodMap(
                         zoom = localZoom,
                         compact = compact,
                     )
+                    val holdTarget = if (!nearLens) {
+                        hitStarLabel(
+                            down.position,
+                            collectStarLabels(stars, w, h, localPan, localZoom, compact),
+                        )
+                    } else {
+                        null
+                    }
                     var pinId: Int? = null
                     var lastPin = screenToMood(down.position, w, h, localPan, localZoom)
                     var moved = false
@@ -193,9 +188,36 @@ fun MoodMap(
                     // Lock first multi-touch decision so pinch doesn't flip resize↔zoom mid-gesture.
                     var pinchMode: PinchMode? = null
                     val pinSlop = 18f
+                    val playId = holdTarget?.starId ?: star?.id
                     try {
-                        do {
-                            val event = awaitPointerEvent()
+                        gestureLoop@ while (true) {
+                            val waitingHold = holdTarget != null && pinId == null &&
+                                travel < pinSlop && !aimed && pinchMode == null
+                            val remaining = if (waitingHold) {
+                                MapLod.PIN_HOLD_MS - (android.os.SystemClock.uptimeMillis() - down.uptimeMillis)
+                            } else {
+                                Long.MAX_VALUE
+                            }
+                            if (waitingHold && remaining <= 0L) {
+                                val held = holdTarget ?: continue
+                                pinId = held.starId
+                                hover = held.anchor to held.title
+                                latestOnHover.value(held.title)
+                                continue
+                            }
+                            val event = if (waitingHold) {
+                                withTimeoutOrNull(remaining) { awaitPointerEvent() }
+                            } else {
+                                awaitPointerEvent()
+                            }
+                            if (event == null) {
+                                pinId = holdTarget?.starId
+                                if (holdTarget != null) {
+                                    hover = holdTarget.anchor to holdTarget.title
+                                    latestOnHover.value(holdTarget.title)
+                                }
+                                continue
+                            }
                             val pressed = event.changes.filter { it.pressed }
                             val zoomChange = event.calculateZoom()
                             val panChange = event.calculatePan()
@@ -264,14 +286,8 @@ fun MoodMap(
                             } else if (pressed.size == 1 && (panChange.x != 0f || panChange.y != 0f)) {
                                 travel += hypot(panChange.x.toDouble(), panChange.y.toDouble()).toFloat()
                                 if (travel < pinSlop) {
+                                    if (event.changes.none { it.pressed }) break@gestureLoop
                                     continue
-                                }
-                                // Lens grab wins over star pin when the press started on the ring.
-                                val downStar = star
-                                if (pinId == null && downStar != null &&
-                                    shouldLatchStarPin(nearLens = nearLens, hasStar = true)
-                                ) {
-                                    pinId = downStar.id
                                 }
                                 val p = pressed[0].position
                                 if (shouldHitTestStars(aimingLens = nearLens || compact || aimed, pinning = pinId != null)) {
@@ -284,6 +300,8 @@ fun MoodMap(
                                 }
                                 if (pinId != null) {
                                     lastPin = screenToMood(p, w, h, localPan, localZoom)
+                                    hover = p to (holdTarget?.title ?: hover?.second ?: "")
+                                    latestOnHover.value(hover!!.second)
                                 } else if (nearLens || compact) {
                                     val mood = screenToMood(p, w, h, localPan, localZoom)
                                     aim.dragging = true
@@ -305,7 +323,8 @@ fun MoodMap(
                                 pressed.forEach { if (it.positionChanged()) it.consume() }
                                 moved = true
                             }
-                        } while (event.changes.any { it.pressed })
+                            if (event.changes.none { it.pressed }) break@gestureLoop
+                        }
                     } finally {
                         if (aimed) commitLens()
                         aim.dragging = false
@@ -314,6 +333,8 @@ fun MoodMap(
                     }
                     if (pinId != null && moved) {
                         latestOnPin.value(pinId, lastPin.first, lastPin.second)
+                    } else if (pinId == null && !moved && !aimed && playId != null) {
+                        latestOnPlay.value(playId)
                     }
                 }
             },
@@ -364,7 +385,6 @@ private fun StarFieldLayer(
             drawGalaxy(field, MapLod.galaxyAlpha(zoom), pan, zoom)
         }
         val glow = MapLod.glowScale(zoom)
-        val labelCandidates = ArrayList<Pair<Offset, TrackRow>>(32)
         stars.forEach { star ->
             val p = moodToPx(star.valence, star.energy, w, h, pan, zoom)
             if (!MapLod.onScreen(p.x, p.y, w, h)) return@forEach
@@ -385,17 +405,9 @@ private fun StarFieldLayer(
             } else {
                 drawCircle(color.copy(alpha = 0.85f), (core * 0.7f).coerceAtLeast(1.4f), p)
             }
-            if (!compact && MapLod.shouldLabel(zoom)) {
-                labelCandidates += p to star
-            }
         }
-        if (labelCandidates.isNotEmpty()) {
-            val cx = w / 2f
-            val cy = h / 2f
-            labelCandidates.sortBy { hypot((it.first.x - cx).toDouble(), (it.first.y - cy).toDouble()) }
-            placeStarLabels(labelCandidates, MapLod.maxLabels(zoom)).forEach { placed ->
-                drawStarLabelAt(placed.drawAt, placed.title, labelPaint)
-            }
+        collectStarLabels(stars, w, h, pan, zoom, compact).forEach { placed ->
+            drawStarLabelAt(placed.drawAt, placed.title, labelPaint)
         }
         hover?.let { (p, text) ->
             if (!compact) drawStarLabelAt(Offset(p.x + 10f, p.y - 26f), text, labelPaint)
@@ -443,6 +455,7 @@ private fun DrawScope.drawStarLabelAt(drawAt: Offset, title: String, paint: Andr
 }
 
 internal data class PlacedStarLabel(
+    val starId: Int,
     val anchor: Offset,
     val drawAt: Offset,
     val title: String,
@@ -480,7 +493,7 @@ internal fun placeStarLabels(
             }
         }
         if (chosen != null) {
-            placed += PlacedStarLabel(anchor = anchor, drawAt = chosen, title = title)
+            placed += PlacedStarLabel(starId = star.id, anchor = anchor, drawAt = chosen, title = title)
         }
     }
     return placed
@@ -579,9 +592,48 @@ internal fun shouldHitTestStars(aimingLens: Boolean, pinning: Boolean): Boolean 
     return !aimingLens && !pinning
 }
 
-/** Star pin only when the press did not start on/near the lens ring. */
-internal fun shouldLatchStarPin(nearLens: Boolean, hasStar: Boolean): Boolean {
-    return hasStar && !nearLens
+/** Pin after a ~1s hold on a zoomed-in title — not a drag on the star itself. */
+internal fun shouldLatchStarPin(nearLens: Boolean, holdArmed: Boolean): Boolean {
+    return holdArmed && !nearLens
+}
+
+internal fun collectStarLabels(
+    stars: List<TrackRow>,
+    w: Float,
+    h: Float,
+    pan: Offset,
+    zoom: Float,
+    compact: Boolean,
+): List<PlacedStarLabel> {
+    if (compact || !MapLod.shouldLabel(zoom)) return emptyList()
+    val candidates = ArrayList<Pair<Offset, TrackRow>>(32)
+    for (star in stars) {
+        val p = moodToPx(star.valence, star.energy, w, h, pan, zoom)
+        if (MapLod.onScreen(p.x, p.y, w, h)) {
+            candidates += p to star
+        }
+    }
+    if (candidates.isEmpty()) return emptyList()
+    val cx = w / 2f
+    val cy = h / 2f
+    candidates.sortBy { hypot((it.first.x - cx).toDouble(), (it.first.y - cy).toDouble()) }
+    return placeStarLabels(candidates, MapLod.maxLabels(zoom))
+}
+
+internal fun starLabelBox(placed: PlacedStarLabel): Rect {
+    val tw = placed.title.length * MapLod.LABEL_CHAR_W
+    val th = MapLod.LABEL_LINE_H
+    val origin = placed.drawAt
+    return Rect(
+        origin.x - MapLod.LABEL_PAD,
+        origin.y - th,
+        origin.x + tw + MapLod.LABEL_PAD,
+        origin.y + MapLod.LABEL_PAD,
+    )
+}
+
+internal fun hitStarLabel(pos: Offset, labels: List<PlacedStarLabel>): PlacedStarLabel? {
+    return labels.asReversed().firstOrNull { starLabelBox(it).contains(pos) }
 }
 
 /** Screen-px lens hit/draw radius — grows with zoom but capped so dig-in stays usable. */

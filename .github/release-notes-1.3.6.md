@@ -1,4 +1,4 @@
-Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) page (refreshed **2026-12-02**, **versionCode 164**).
+Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) page (refreshed **2026-12-02**, **versionCode 165**).
 
 ## Downloads
 
@@ -13,6 +13,10 @@ Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://
 sha256sum -c Meridian-1.3.6-arm64.apk.sha256
 adb install -r Meridian-1.3.6-arm64.apk
 ```
+
+## What’s new in versionCode 165
+
+- Dig in until titles appear, hold a title about a second, then drag to pin — dragging a star no longer steals pan or the lens
 
 ## What’s new in versionCode 164
 
@@ -58,13 +62,13 @@ adb install -r Meridian-1.3.6-arm64.apk
 
 ## Product (stable across 1.3.6)
 
-Mood map with dig-in zoom up to ~10× · on-device Listen (play stays live) · Renew / Play Context · NOW/DEEP/FILL/SHELF matrix · ~3s crossfade · play continues in other apps · Now Playing / lockscreen skip · SAF + MediaStore import (artist/album, 50k cap) · Focus/Wander/Charge/Dim · honest “why”
+Mood map with dig-in zoom up to ~10× · hold a zoomed-in title ~1s then drag to pin · on-device Listen (play stays live) · Renew / Play Context · NOW/DEEP/FILL/SHELF matrix · ~3s crossfade · play continues in other apps · Now Playing / lockscreen skip · SAF + MediaStore import (artist/album, 50k cap) · Focus/Wander/Charge/Dim · honest “why”
 
 Full feature overview: [README](https://github.com/dark1ltg/Meridian-Android#highlights) · history: [CHANGELOG](https://github.com/dark1ltg/Meridian-Android/blob/main/CHANGELOG.md)
 
 ## Notes
 
-- Minimum **Android 8.0 (API 26)**; **versionCode 164** / versionName 1.3.6
+- Minimum **Android 8.0 (API 26)**; **versionCode 165** / versionName 1.3.6
 - arm64-v8a only (Titan 2 / modern phones)
 - Signed with the public sideload key in `android/keystore/` (cert SHA-256 `4af7989ae094e7a5baa426613cdfa67cff09a6082fa18f4997144647b50c28e9`)
 - Listen prefers **native PCM** (`libmeridian_pcm.so`), then **MediaCodec**, then **Media3 FFmpeg** when the platform codec cannot open the file

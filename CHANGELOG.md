@@ -7,12 +7,15 @@ All notable Meridian releases are listed here.
 
 ## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-02
 
-Published on this repo’s Releases page (**versionCode 164** / versionName 1.3.6). Feature overview: [README](README.md).
+Published on this repo’s Releases page (**versionCode 165** / versionName 1.3.6). Feature overview: [README](README.md).
 
 - **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `6e232b121e83a94cf8756f90d6220ff2ddcac667fb450fe21a6a4e421ba0c6d9`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
 - **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `6fd136b023b376cd75919592fe1e415fc8de740a1d79519406d99ac9c32dfe65`) — full tree at the release commit
 
 Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
+
+### versionCode 165
+- **Map pin**: dig in until titles appear, hold a title about a second, then drag to pin. Dragging a star no longer steals pan or the lens.
 
 ### versionCode 164
 - **Why this track**: DEEP only says “matters to you” when love, pin, or importance say so (same rule as NOW)
