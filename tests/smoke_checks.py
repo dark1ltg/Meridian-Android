@@ -692,7 +692,8 @@ def check_urgency_overlay() -> None:
     dim = make_context(Mode.DIM, 0.50, 0.70, 0.25, 0.0)
     loved_hot = t(1, valence=0.50, energy=0.70, loved=True, plays=8)
     dim_ranked = {r.track.id: r for r in classify([loved_hot], dim, set())}
-    assert dim_ranked[1].quadrant == Quadrant.DEEP, dim_ranked[1]
+    # Only track in the neighborhood stays NOW so the matrix is never empty.
+    assert dim_ranked[1].quadrant == Quadrant.NOW, dim_ranked[1]
     assert dim_ranked[1].importance >= 0.42
     assert dim_ranked[1].urgency < 0.48
 
@@ -703,9 +704,27 @@ def check_urgency_overlay() -> None:
 
     filler = t(2, valence=0.50, energy=0.70, loved=False, plays=0)
     fill_ranked = {r.track.id: r for r in classify([filler], charge, set())}
-    assert fill_ranked[2].quadrant == Quadrant.FILL, fill_ranked[2]
+    # Singleton filler stays NOW rather than emptying the box.
+    assert fill_ranked[2].quadrant == Quadrant.NOW, fill_ranked[2]
     assert fill_ranked[2].importance < 0.42
     assert fill_ranked[2].urgency >= 0.52
+
+    keep_now = t(6, valence=0.50, energy=0.70, loved=True, plays=8)
+    fill_crowd = {
+        r.track.id: r
+        for r in classify(
+            [
+                keep_now,
+                filler,
+                t(20, valence=0.51, energy=0.70, loved=False, plays=0),
+                t(21, valence=0.49, energy=0.70, loved=False, plays=0),
+            ],
+            charge,
+            set(),
+        )
+    }
+    assert fill_crowd[6].quadrant == Quadrant.NOW, fill_crowd[6]
+    assert any(fill_crowd[i].quadrant == Quadrant.FILL for i in (2, 20, 21)), fill_crowd
 
     explicit = {r.track.id: r for r in classify([filler], charge, {2})}
     assert explicit[2].quadrant == Quadrant.NOW, explicit[2]
@@ -720,8 +739,19 @@ def check_urgency_overlay() -> None:
         last_played=time_mod.time() - 30.0,
     )
     heard = {r.track.id: r for r in classify([just_heard], wander, set())}
-    assert heard[3].quadrant == Quadrant.DEEP, heard[3]
+    # Singleton just-heard stays NOW so the matrix is never empty.
+    assert heard[3].quadrant == Quadrant.NOW, heard[3]
     assert heard[3].urgency < 0.48
+
+    crowd = [
+        just_heard,
+        t(7, valence=0.51, energy=0.50, loved=True, plays=8),
+        t(8, valence=0.49, energy=0.50, loved=True, plays=8),
+        t(9, valence=0.50, energy=0.52, loved=True, plays=8),
+    ]
+    heard_crowd = {r.track.id: r for r in classify(crowd, wander, set())}
+    assert heard_crowd[3].quadrant == Quadrant.DEEP, heard_crowd[3]
+    assert any(heard_crowd[i].quadrant == Quadrant.NOW for i in (7, 8, 9))
 
     skipped_loved = t(
         4,

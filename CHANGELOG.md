@@ -16,8 +16,8 @@ Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
 
 ### versionCode 163
 - **Map dig-in**: pinch outside the lens zooms toward your fingers up to ~10× (was 5×). Once dug in, pinch the ring to resize; pinch or drag elsewhere to zoom and pan. Pan cannot slide the sky off-screen; the nebula wallpaper moves with the map
-- **Matrix overlay**: pins stay in NOW; loved tracks can wait in DEEP but never become FILL; a full neighborhood keeps one NOW box so it does not look empty
-- **Why this track**: NOW only says it “matters to you” when love, pin, or importance say so
+- **Matrix overlay**: pins stay in NOW; loved tracks can wait in DEEP but never become FILL; NOW stays occupied whenever the neighborhood has tracks
+- **Why this track**: NOW and DEEP only say “matters to you” when love, pin, or importance say so
 
 ### versionCode 162
 - **Matrix urgency**: NOW / DEEP / FILL / SHELF still start from the lens neighborhood, then split importance (how much the track matters) from urgency (whether it fits this moment). Loved-but-not-now tracks leave NOW for DEEP; on-lens filler that matches the mode goes to FILL

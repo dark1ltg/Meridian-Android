@@ -111,7 +111,11 @@ fun whyFitCard(track: TrackRow): String {
         } else {
             "Right for this moment ($fit% fit)"
         }
-        "deep" -> "Matters to you — not this moment"
+        "deep" -> if (matters) {
+            "Matters to you — not this moment"
+        } else {
+            "Close to where you aimed — not this moment"
+        }
         "fill" -> "Fits this moment, lighter pick ($fit% fit)"
         "shelf" -> "Parked for later — outside where you aimed"
         else -> "Fits this neighborhood ($fit% fit)"

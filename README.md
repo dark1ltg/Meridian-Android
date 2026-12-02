@@ -45,7 +45,7 @@ The Context tab shows NOW / DEEP / FILL / SHELF bands over the night sky. The le
 Allow Music / MediaStore, or add folders with the system picker (SAF). Folder-only libraries still open after a cold start. Remove a folder and its tracks and grant leave with it. Unreadable files are skipped until a playable one opens. Shared-storage tracks keep artist, album, and duration. Import warns if a tree is larger than 50,000 files.
 
 ### Honest “why”
-Why this track speaks in plain English: whether it is right for this moment and whether it matters to you, plus a fresh vs familiar listen and the time-of-day mode — not raw valence/energy floats. Love, pins, play/skip history, and the clock band still feed those scores.
+Why this track speaks in plain English: whether it is right for this moment and whether it matters to you, plus a fresh vs familiar listen and the time-of-day mode — not raw valence/energy floats. It only says a track matters to you when love, pin, or importance say so. Love, pins, play/skip history, and the clock band still feed those scores.
 
 ### Private by design
 Offline only. No telemetry, no account, no cloud sync. GPL-3.0.

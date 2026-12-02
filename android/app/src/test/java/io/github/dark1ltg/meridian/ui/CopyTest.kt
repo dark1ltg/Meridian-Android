@@ -102,9 +102,29 @@ class CopyTest {
     }
 
     @Test
-    fun whyFitCardCoversMatrixBands() {
+    fun whyFitCardDoesNotClaimDeepMattersWhenItDoesNot() {
+        assertEquals(
+            "Close to where you aimed — not this moment",
+            whyFitCard(row(quadrant = "deep", importance = 0.20f)),
+        )
         assertEquals(
             "Matters to you — not this moment",
+            whyFitCard(row(quadrant = "deep", loved = true)),
+        )
+        assertEquals(
+            "Matters to you — not this moment",
+            whyFitCard(row(quadrant = "deep", pinned = true)),
+        )
+        assertEquals(
+            "Matters to you — not this moment",
+            whyFitCard(row(quadrant = "deep", importance = 0.42f)),
+        )
+    }
+
+    @Test
+    fun whyFitCardCoversMatrixBands() {
+        assertEquals(
+            "Close to where you aimed — not this moment",
             whyFitCard(row(quadrant = "deep")),
         )
         assertTrue(whyFitCard(row(quadrant = "fill", fit = 0.7f)).startsWith("Fits this moment, lighter pick"))

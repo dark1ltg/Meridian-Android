@@ -214,8 +214,8 @@ def _apply_now_urgency_overlay(ranked: list[RankedTrack], explicit_ids: set[int]
 
     Pins stay NOW (position lock should not dump the box). Loved tracks can
     wait in DEEP when they are wrong for this moment, but they never become
-    FILL. If several NOW tracks would all leave, keep the most-this-moment one
-    so a full neighborhood does not show an empty NOW box.
+    FILL. If those moves would leave NOW empty, keep the most-this-moment one
+    so the matrix always has a NOW box when the neighborhood has tracks.
     """
     demoted: list[RankedTrack] = []
     for item in ranked:
@@ -234,7 +234,7 @@ def _apply_now_urgency_overlay(ranked: list[RankedTrack], explicit_ids: set[int]
             item.quadrant = Quadrant.FILL
             demoted.append(item)
     now_empty = not any(r.quadrant == Quadrant.NOW for r in ranked)
-    if demoted and now_empty and len(demoted) > 1:
+    if demoted and now_empty:
         best = max(demoted, key=lambda r: (r.urgency, r.fit, r.importance))
         best.quadrant = Quadrant.NOW
 

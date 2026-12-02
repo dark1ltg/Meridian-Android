@@ -17,8 +17,8 @@ adb install -r Meridian-1.3.6-arm64.apk
 ## What’s new in versionCode 163
 
 - Mood map dig-in goes to ~10×; once dug in, pinch the ring to resize, pinch or drag elsewhere to zoom and pan
-- Pins stay in NOW; loved tracks never become FILL; a full neighborhood keeps one NOW box
-- Why this track only says a NOW pick “matters to you” when it actually does
+- Pins stay in NOW; loved tracks never become FILL; NOW stays occupied whenever the neighborhood has tracks
+- Why this track only says NOW or DEEP “matters to you” when love, pin, or importance say so
 
 ## What’s new in versionCode 162
 
