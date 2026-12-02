@@ -105,9 +105,9 @@ internal fun tagHintPhrase(track: TrackRow): String? {
 fun whyFitCard(track: TrackRow): String {
     val fit = (track.fit * 100f).toInt().coerceIn(0, 100)
     return when (track.quadrant.lowercase()) {
-        "now" -> "Closest to where you aimed ($fit% fit)"
-        "deep" -> "Worth sitting with — just outside the lens"
-        "fill" -> "Keeps the room going ($fit% fit)"
+        "now" -> "Right for this moment, and it matters to you ($fit% fit)"
+        "deep" -> "Matters to you — not this moment"
+        "fill" -> "Fits this moment, lighter pick ($fit% fit)"
         "shelf" -> "Parked for later — outside where you aimed"
         else -> "Fits this neighborhood ($fit% fit)"
     }

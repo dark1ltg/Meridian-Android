@@ -58,7 +58,7 @@ class CopyTest {
             confidenceNote = "tag:game · weak placement evidence",
         )
         val cards = whyCards(track, bandLabel = "Dusk", mode = "wander")
-        assertEquals("Closest to where you aimed (91% fit)", cards[0].title)
+        assertEquals("Right for this moment, and it matters to you (91% fit)", cards[0].title)
         assertEquals("Has not been played yet — Meridian is trying it fresh", cards[1].title)
         assertEquals(
             "Picked for evening Wander. Sounds calm and a bit dark. Game-soundtrack tag is only a weak hint.",
@@ -83,7 +83,7 @@ class CopyTest {
             playCount = 6,
         )
         val cards = whyCards(track, bandLabel = "Night", mode = "wander")
-        assertEquals("Closest to where you aimed (82% fit)", cards[0].title)
+        assertEquals("Right for this moment, and it matters to you (82% fit)", cards[0].title)
         assertEquals("You loved this, so it ranks higher here", cards[1].title)
         assertEquals("Picked for night Wander. Sounds bright and calm.", cards[2].title)
         assertTrue(cards[2].title.startsWith("Picked for"))
@@ -92,10 +92,10 @@ class CopyTest {
     @Test
     fun whyFitCardCoversMatrixBands() {
         assertEquals(
-            "Worth sitting with — just outside the lens",
+            "Matters to you — not this moment",
             whyFitCard(row(quadrant = "deep")),
         )
-        assertTrue(whyFitCard(row(quadrant = "fill", fit = 0.7f)).startsWith("Keeps the room going"))
+        assertTrue(whyFitCard(row(quadrant = "fill", fit = 0.7f)).startsWith("Fits this moment, lighter pick"))
         assertEquals(
             "Parked for later — outside where you aimed",
             whyFitCard(row(quadrant = "shelf")),

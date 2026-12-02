@@ -112,14 +112,23 @@ def _queue_why(
         q = ranked.quadrant
         fit_pct = f"{ranked.fit:.0%}"
         imp_pct = f"{ranked.importance:.0%}"
+        urg_pct = f"{ranked.urgency:.0%}"
         if q == Quadrant.NOW:
-            lines.append(f"NOW — closest to the lens ({fit_pct} fit), high importance ({imp_pct})")
+            lines.append(
+                f"NOW — important ({imp_pct}) and urgent now ({urg_pct}); {fit_pct} fit"
+            )
         elif q == Quadrant.DEEP:
-            lines.append(f"DEEP — important ({imp_pct}) but just outside the lens core")
+            lines.append(
+                f"DEEP — important ({imp_pct}) but not urgent now ({urg_pct})"
+            )
         elif q == Quadrant.FILL:
-            lines.append(f"FILL — near the lens ({fit_pct} fit) but lower importance ({imp_pct})")
+            lines.append(
+                f"FILL — urgent now ({urg_pct}) but lower importance ({imp_pct})"
+            )
         else:
-            lines.append(f"SHELF — outside the lens area ({fit_pct} fit, {imp_pct} importance)")
+            lines.append(
+                f"SHELF — parked ({fit_pct} fit, {imp_pct} importance, {urg_pct} urgency)"
+            )
         reasons: list[str] = []
         if track.loved:
             reasons.append("♥ loved — boosted importance")
@@ -988,6 +997,7 @@ class AndroidSession:
             "quadrant": q,
             "fit": round(ranked.fit, 4) if ranked else 0.0,
             "importance": round(ranked.importance, 4) if ranked else 0.0,
+            "urgency": round(ranked.urgency, 4) if ranked else 0.0,
             "play_count": track.play_count,
             "skip_count": track.skip_count,
             "confidence_note": track.confidence_note or "",

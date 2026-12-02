@@ -643,6 +643,87 @@ def check_build_plan_hard_exclude() -> None:
     assert shelf_in_q <= 5, (shelf_in_q, crowded.order)
 
 
+def check_urgency_overlay() -> None:
+    """NOW mismatches: important-not-now → DEEP; filler-now → FILL."""
+    import time as time_mod
+
+    from meridian.context import Mode, make_context
+    from meridian.library import Track
+    from meridian.queue_engine import Quadrant, classify
+
+    def t(
+        i: int,
+        *,
+        valence: float,
+        energy: float,
+        loved: bool = False,
+        plays: int = 0,
+        last_played: float | None = None,
+        steer: float = 0.55,
+    ) -> Track:
+        return Track(
+            id=i,
+            path=f"/m/{i}.mp3",
+            title=f"t{i}",
+            artist="Band",
+            album="LP",
+            albumartist="Band",
+            genre="Metal",
+            duration_ms=1000,
+            year=None,
+            bpm=120.0,
+            valence=valence,
+            energy=energy,
+            mood_confidence=0.8,
+            confidence_note="pcm",
+            low_trust=False,
+            pinned=False,
+            loved=loved,
+            play_count=plays,
+            skip_count=0,
+            last_played=last_played,
+            added_at=0.0,
+            mtime=0.0,
+            analyzed=True,
+            brightness=0.5,
+            steer_weight=steer,
+        )
+
+    dim = make_context(Mode.DIM, 0.50, 0.70, 0.25, 0.0)
+    loved_hot = t(1, valence=0.50, energy=0.70, loved=True, plays=8)
+    dim_ranked = {r.track.id: r for r in classify([loved_hot], dim, set())}
+    assert dim_ranked[1].quadrant == Quadrant.DEEP, dim_ranked[1]
+    assert dim_ranked[1].importance >= 0.42
+    assert dim_ranked[1].urgency < 0.48
+
+    charge = make_context(Mode.CHARGE, 0.50, 0.70, 0.25, 0.0)
+    charge_loved = {r.track.id: r for r in classify([loved_hot], charge, set())}
+    assert charge_loved[1].quadrant == Quadrant.NOW, charge_loved[1]
+    assert charge_loved[1].urgency >= 0.52
+
+    filler = t(2, valence=0.50, energy=0.70, loved=False, plays=0)
+    fill_ranked = {r.track.id: r for r in classify([filler], charge, set())}
+    assert fill_ranked[2].quadrant == Quadrant.FILL, fill_ranked[2]
+    assert fill_ranked[2].importance < 0.42
+    assert fill_ranked[2].urgency >= 0.52
+
+    explicit = {r.track.id: r for r in classify([filler], charge, {2})}
+    assert explicit[2].quadrant == Quadrant.NOW, explicit[2]
+
+    wander = make_context(Mode.WANDER, 0.50, 0.50, 0.25, 0.0)
+    just_heard = t(
+        3,
+        valence=0.50,
+        energy=0.50,
+        loved=True,
+        plays=6,
+        last_played=time_mod.time() - 30.0,
+    )
+    heard = {r.track.id: r for r in classify([just_heard], wander, set())}
+    assert heard[3].quadrant == Quadrant.DEEP, heard[3]
+    assert heard[3].urgency < 0.48
+
+
 def check_mood_map_helpers() -> None:
     from PySide6.QtWidgets import QApplication
     from PySide6.QtCore import QPointF
@@ -746,4 +827,5 @@ def run_all_smoke_checks(tmp_dir: Path) -> None:
     check_partial_and_symlink_scan(tmp_dir / "scan-guards")
     check_analyze_failed_marks_done(tmp_dir / "fail.sqlite")
     check_build_plan_hard_exclude()
+    check_urgency_overlay()
     check_mood_map_helpers()

@@ -63,8 +63,9 @@ class EmptyUiScreenshotTest {
         quadrant = "now",
         fit = 0.82f,
         importance = 0.61f,
+        urgency = 0.80f,
         playCount = 6,
-        why = "Dead Can Dance — The Long Now\nNOW — closest to the lens (82% fit), high importance (61%)\nWhy: ♥ loved — boosted importance · clock band: Night · mode: Wander",
+        why = "Dead Can Dance — The Long Now\nNOW — important (61%) and urgent now (80%); 82% fit\nWhy: ♥ loved — boosted importance · clock band: Night · mode: Wander",
     )
 
     private val populated = UiState(
@@ -104,7 +105,7 @@ class EmptyUiScreenshotTest {
                 }
             },
             now = listOf(longNow),
-            deep = listOf(longNow.copy(id = 3, title = "Desert Song", valence = 0.4f, energy = 0.35f, quadrant = "deep", loved = false, why = "DEEP — important but just outside the lens core")),
+            deep = listOf(longNow.copy(id = 3, title = "Desert Song", valence = 0.4f, energy = 0.35f, quadrant = "deep", loved = false, why = "DEEP — important (61%) but not urgent now (40%)")),
             fill = listOf(longNow.copy(id = 2, title = "Cantara", valence = 0.7f, energy = 0.6f, quadrant = "fill", loved = false)),
             shelf = listOf(longNow.copy(id = 8, title = "The Ubiquitous Mr. Lovegrove", valence = 0.2f, energy = 0.2f, quadrant = "shelf", loved = false)),
             folders = listOf("/storage/emulated/0/Music", "/storage/emulated/0/Download"),
