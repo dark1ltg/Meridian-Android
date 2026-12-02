@@ -1,6 +1,7 @@
 package io.github.dark1ltg.meridian.ui
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import io.github.dark1ltg.meridian.data.TrackRow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -85,6 +86,7 @@ class MoodMapMathTest {
         assertTrue(shouldLatchStarPin(nearLens = false, holdArmed = true))
         assertFalse(shouldLatchStarPin(nearLens = true, holdArmed = true))
         assertEquals(1000L, MapLod.PIN_HOLD_MS)
+        assertEquals(HapticFeedbackType.LongPress, PIN_HOLD_HAPTIC)
     }
 
     @Test

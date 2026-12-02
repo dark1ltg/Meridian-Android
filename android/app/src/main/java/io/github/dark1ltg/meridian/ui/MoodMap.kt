@@ -29,10 +29,13 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import io.github.dark1ltg.meridian.data.EngineSnapshot
 import io.github.dark1ltg.meridian.data.TrackRow
@@ -118,6 +121,7 @@ fun MoodMap(
     val latestOnPin = rememberUpdatedState(onPin)
     val latestOnHover = rememberUpdatedState(onHover)
     val latestStars = rememberUpdatedState(snapshot.stars)
+    val latestHaptic = rememberUpdatedState(LocalHapticFeedback.current)
     val scope = rememberCoroutineScope()
     val settleJob = remember { mutableStateOf<Job?>(null) }
     val labelPaint = remember {
@@ -189,6 +193,12 @@ fun MoodMap(
                     var pinchMode: PinchMode? = null
                     val pinSlop = 18f
                     val playId = holdTarget?.starId ?: star?.id
+                    fun armTitlePin(held: PlacedStarLabel) {
+                        pinId = held.starId
+                        hover = held.anchor to held.title
+                        latestOnHover.value(held.title)
+                        performPinHoldHaptic(latestHaptic.value)
+                    }
                     try {
                         gestureLoop@ while (true) {
                             val waitingHold = holdTarget != null && pinId == null &&
@@ -200,9 +210,7 @@ fun MoodMap(
                             }
                             if (waitingHold && remaining <= 0L) {
                                 val held = holdTarget ?: continue
-                                pinId = held.starId
-                                hover = held.anchor to held.title
-                                latestOnHover.value(held.title)
+                                armTitlePin(held)
                                 continue
                             }
                             val event = if (waitingHold) {
@@ -211,11 +219,7 @@ fun MoodMap(
                                 awaitPointerEvent()
                             }
                             if (event == null) {
-                                pinId = holdTarget?.starId
-                                if (holdTarget != null) {
-                                    hover = holdTarget.anchor to holdTarget.title
-                                    latestOnHover.value(holdTarget.title)
-                                }
+                                holdTarget?.let { armTitlePin(it) }
                                 continue
                             }
                             val pressed = event.changes.filter { it.pressed }
@@ -595,6 +599,13 @@ internal fun shouldHitTestStars(aimingLens: Boolean, pinning: Boolean): Boolean 
 /** Pin after a ~1s hold on a zoomed-in title — not a drag on the star itself. */
 internal fun shouldLatchStarPin(nearLens: Boolean, holdArmed: Boolean): Boolean {
     return holdArmed && !nearLens
+}
+
+/** Tick when the hold takes so the finger knows the star can move. */
+internal val PIN_HOLD_HAPTIC = HapticFeedbackType.LongPress
+
+internal fun performPinHoldHaptic(haptic: HapticFeedback) {
+    haptic.performHapticFeedback(PIN_HOLD_HAPTIC)
 }
 
 internal fun collectStarLabels(

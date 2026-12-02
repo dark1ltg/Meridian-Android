@@ -15,7 +15,7 @@ Published on this repo’s Releases page (**versionCode 165** / versionName 1.3.
 Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
 
 ### versionCode 165
-- **Map pin**: dig in until titles appear, hold a title about a second, then drag to pin. Dragging a star no longer steals pan or the lens.
+- **Map pin**: dig in until titles appear, hold a title about a second (the phone ticks when the hold takes), then drag to pin. Dragging a star no longer steals pan or the lens.
 
 ### versionCode 164
 - **Why this track**: DEEP only says “matters to you” when love, pin, or importance say so (same rule as NOW)
