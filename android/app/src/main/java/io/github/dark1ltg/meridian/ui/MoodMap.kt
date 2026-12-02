@@ -368,8 +368,9 @@ fun MoodMap(
                         hover = null
                         latestOnHover.value("")
                     }
-                    if (pinId != null) {
-                        latestOnPin.value(pinId, lastPin.first, lastPin.second)
+                    val commitPinId = pinId
+                    if (commitPinId != null) {
+                        latestOnPin.value(commitPinId, lastPin.first, lastPin.second)
                     } else if (!moved && !aimed && playId != null) {
                         latestOnPlay.value(playId)
                     }
