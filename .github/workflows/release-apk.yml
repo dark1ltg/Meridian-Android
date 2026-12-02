@@ -18,6 +18,7 @@ jobs:
   apk:
     # Subject must start with "Release apk". Do not use contains() — a later
     # "Docs:" checksum commit mentioning the job would rebuild and drift hashes.
+    # Push on main with that subject publishes the current versionCode APK.
     if: >
       github.event_name == 'workflow_dispatch' ||
       startsWith(github.event.head_commit.message, 'Release apk')
