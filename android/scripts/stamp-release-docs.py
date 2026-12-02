@@ -107,7 +107,7 @@ def stamp_version(text: str, version_code: int, date: str) -> str:
         count=1,
     )
     text = re.sub(
-        r"(; \*\*versionCode )\d+( \*\* / versionName)",
+        r"(; \*\*versionCode )\d+(\*\* / versionName)",
         rf"\g<1>{vc}\g<2>",
         text,
         count=1,
@@ -217,6 +217,10 @@ def _self_test() -> None:
     assert apk in out and src in out
     assert CERT_SHA in out
     assert "versionCode 158" not in out.split("What’s new", 1)[0] if "What’s new" in out else "versionCode 158" not in out.splitlines()[0]
+    notes_min = "- Minimum **Android 8.0 (API 26)**; **versionCode 158** / versionName 1.3.6\n"
+    notes_out = stamp_version(notes_min, 159, "2026-11-12")
+    assert "**versionCode 159** / versionName" in notes_out, notes_out
+    assert "versionCode 158" not in notes_out
 
 
 def main() -> int:
