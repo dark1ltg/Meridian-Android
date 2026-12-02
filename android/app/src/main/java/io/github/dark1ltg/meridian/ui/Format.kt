@@ -104,8 +104,13 @@ internal fun tagHintPhrase(track: TrackRow): String? {
 
 fun whyFitCard(track: TrackRow): String {
     val fit = (track.fit * 100f).toInt().coerceIn(0, 100)
+    val matters = track.loved || track.pinned || track.importance >= 0.42f
     return when (track.quadrant.lowercase()) {
-        "now" -> "Right for this moment, and it matters to you ($fit% fit)"
+        "now" -> if (matters) {
+            "Right for this moment, and it matters to you ($fit% fit)"
+        } else {
+            "Right for this moment ($fit% fit)"
+        }
         "deep" -> "Matters to you — not this moment"
         "fill" -> "Fits this moment, lighter pick ($fit% fit)"
         "shelf" -> "Parked for later — outside where you aimed"

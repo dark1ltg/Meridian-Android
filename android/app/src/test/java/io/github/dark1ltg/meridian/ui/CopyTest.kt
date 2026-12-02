@@ -58,7 +58,7 @@ class CopyTest {
             confidenceNote = "tag:game · weak placement evidence",
         )
         val cards = whyCards(track, bandLabel = "Dusk", mode = "wander")
-        assertEquals("Right for this moment, and it matters to you (91% fit)", cards[0].title)
+        assertEquals("Right for this moment (91% fit)", cards[0].title)
         assertEquals("Has not been played yet — Meridian is trying it fresh", cards[1].title)
         assertEquals(
             "Picked for evening Wander. Sounds calm and a bit dark. Game-soundtrack tag is only a weak hint.",
@@ -90,6 +90,18 @@ class CopyTest {
     }
 
     @Test
+    fun whyFitCardDoesNotClaimNowMattersWhenItDoesNot() {
+        assertEquals(
+            "Right for this moment (50% fit)",
+            whyFitCard(row(quadrant = "now", fit = 0.5f, importance = 0.20f)),
+        )
+        assertEquals(
+            "Right for this moment, and it matters to you (82% fit)",
+            whyFitCard(row(quadrant = "now", fit = 0.82f, loved = true)),
+        )
+    }
+
+    @Test
     fun whyFitCardCoversMatrixBands() {
         assertEquals(
             "Matters to you — not this moment",
@@ -105,6 +117,7 @@ class CopyTest {
     private fun row(
         quadrant: String = "now",
         fit: Float = 0.5f,
+        importance: Float = 0f,
         valence: Float = 0.5f,
         energy: Float = 0.5f,
         confidence: Float = 0.8f,
@@ -130,6 +143,7 @@ class CopyTest {
         loved = loved,
         quadrant = quadrant,
         fit = fit,
+        importance = importance,
         playCount = playCount,
         skipCount = skipCount,
         confidenceNote = confidenceNote,

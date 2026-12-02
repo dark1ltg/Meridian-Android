@@ -96,6 +96,47 @@ class MoodMapMathTest {
     }
 
     @Test
+    fun dugInPinchResizesOnRingNotDiskCenter() {
+        val rr = 400f
+        assertTrue(pinchResizesLens(dist = 0f, radiusPx = rr, zoom = 1f, compact = false))
+        assertFalse(pinchResizesLens(dist = 0f, radiusPx = rr, zoom = 4f, compact = false))
+        assertTrue(pinchResizesLens(dist = rr, radiusPx = rr, zoom = 4f, compact = false))
+        assertFalse(pinchResizesLens(dist = rr * 2f, radiusPx = rr, zoom = 4f, compact = false))
+        assertTrue(pinchResizesLens(dist = 0f, radiusPx = rr, zoom = 4f, compact = true))
+        assertFalse(pointerMovesLens(dist = 0f, radiusPx = rr, zoom = 4f, compact = false))
+        assertTrue(pointerMovesLens(dist = rr, radiusPx = rr, zoom = 4f, compact = false))
+    }
+
+    @Test
+    fun panClampKeepsMapOnScreenAtDeepZoom() {
+        val w = 1440f
+        val h = 1440f
+        val zoom = MapLod.ZOOM_MAX
+        val pad = minOf(w, h) * 0.12f
+        val lost = clampPan(Offset(80_000f, -80_000f), w, h, zoom)
+        fun mapMinX(panX: Float) = (w / 2f) * (1f - zoom) - panX * zoom
+        val minX = mapMinX(lost.x)
+        val maxX = minX + w * zoom
+        assertTrue(maxX >= pad - 0.5f)
+        assertTrue(minX <= w - pad + 0.5f)
+        val origin = clampPan(Offset.Zero, w, h, 1f)
+        assertEquals(0f, origin.x, 0.5f)
+        assertEquals(0f, origin.y, 0.5f)
+    }
+
+    @Test
+    fun wallpaperFollowsMapPanZoom() {
+        val w = 1440f
+        val h = 1440f
+        val pan = Offset(40f, -18f)
+        val zoom = 2.1f
+        val p = fieldToPx(0.44f, 0.61f, w, h, pan, zoom)
+        val mood = moodToPx(0.44f, 1f - 0.61f, w, h, pan, zoom)
+        assertEquals(mood.x, p.x, 0.01f)
+        assertEquals(mood.y, p.y, 0.01f)
+    }
+
+    @Test
     fun digInLensHitRadiusIsCapped() {
         val w = 1440f
         val h = 1440f

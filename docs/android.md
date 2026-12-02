@@ -10,7 +10,7 @@ Product overview (features first): **[README](../README.md)** — includes devic
 
 | Area | What you get |
 |---|---|
-| **Mood map** | Nebula sky: pan empty space, drag the lens ring to aim, pinch inside to resize, pinch outside to dig in ~10×; tap a star to play, drag to pin. Titles appear when zoomed and stagger when packed. Smooth aiming on Titan 2–class (1440×1440). |
+| **Mood map** | Nebula sky: pan empty space, drag the lens ring to aim, pinch inside to resize, pinch outside to dig in ~10× (once dug in, pinch the ring to resize; pinch or drag elsewhere to zoom and pan); tap a star to play, drag to pin. Titles appear when zoomed and stagger when packed. Smooth aiming on Titan 2–class (1440×1440). |
 | **Listen** | After Allow (or Scan / Add folder / Index), Meridian indexes, scans, then waveform-listens automatically — same intro/mid/late honesty as desktop **1.3.6**. Play / skip / the map stay live during Analyze. Progress is a compact **Listening N / total** chip with cancel. |
 | **Context queue** | **Renew queue** rebuilds from the listen matrix (not shuffle); **Play Context** syncs a stale queue to the lens without restarting the loaded track; modes Focus / Wander / Charge / Dim. Queue subtitle names where you aimed and the clock band. |
 | **Matrix** | Context tab: NOW / DEEP / FILL / SHELF on the night sky. The lens picks the neighborhood; boxes split importance (matters to you) from urgency (fits this moment). Each band card scrolls when it holds more tracks than fit. Empty cells say “Nothing parked yet” / “Nothing for this moment yet” (and the matching phrase for the other bands). |

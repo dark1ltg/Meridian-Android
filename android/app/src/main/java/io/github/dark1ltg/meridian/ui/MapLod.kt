@@ -8,6 +8,8 @@ object MapLod {
     const val ZOOM_MIN = 1f
     /** Dig into dense clusters without leaving the map shell. */
     const val ZOOM_MAX = 10f
+    /** Past this, grab the ring (not the whole disk) so pan/zoom still work. */
+    const val RING_GRAB_ZOOM = 1.7f
     const val LABEL_START = 1.55f
     /** Past this, bloom only selected — fill/shelf stay plain for dense dig-in. */
     const val DEEP_ZOOM = 3.2f

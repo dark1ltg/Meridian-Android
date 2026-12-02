@@ -175,10 +175,15 @@ fun MoodMap(
                     }
                     val lensPx = moodToPx(aim.x, aim.y, w, h, localPan, localZoom)
                     val rr = lensHitRadiusPx(aim.radius, w, h, localZoom)
-                    val nearLens = hypot(
-                        (down.position.x - lensPx.x).toDouble(),
-                        (down.position.y - lensPx.y).toDouble(),
-                    ) <= rr * 1.12
+                    val nearLens = pointerMovesLens(
+                        dist = hypot(
+                            (down.position.x - lensPx.x).toDouble(),
+                            (down.position.y - lensPx.y).toDouble(),
+                        ).toFloat(),
+                        radiusPx = rr,
+                        zoom = localZoom,
+                        compact = compact,
+                    )
                     var pinId: Int? = null
                     var lastPin = screenToMood(down.position, w, h, localPan, localZoom)
                     var moved = false
@@ -200,11 +205,16 @@ fun MoodMap(
                                 pinId = null
                                 if (zoomChange != 1f) {
                                     if (pinchMode == null) {
-                                        val inside = hypot(
-                                            (centroid.x - liveLens.x).toDouble(),
-                                            (centroid.y - liveLens.y).toDouble(),
-                                        ) <= liveRr * 1.08
-                                        pinchMode = if (inside || compact) PinchMode.Resize else PinchMode.Zoom
+                                        val onRing = pinchResizesLens(
+                                            dist = hypot(
+                                                (centroid.x - liveLens.x).toDouble(),
+                                                (centroid.y - liveLens.y).toDouble(),
+                                            ).toFloat(),
+                                            radiusPx = liveRr,
+                                            zoom = localZoom,
+                                            compact = compact,
+                                        )
+                                        pinchMode = if (onRing) PinchMode.Resize else PinchMode.Zoom
                                     }
                                     when (pinchMode) {
                                         PinchMode.Resize -> {
@@ -216,13 +226,18 @@ fun MoodMap(
                                         PinchMode.Zoom, null -> {
                                             val nextZoom = MapLod.clampZoom(localZoom * zoomChange)
                                             if (nextZoom != localZoom) {
-                                                localPan = panAfterZoom(
-                                                    focus = centroid,
-                                                    w = w,
-                                                    h = h,
-                                                    pan = localPan,
-                                                    oldZoom = localZoom,
-                                                    newZoom = nextZoom,
+                                                localPan = clampPan(
+                                                    panAfterZoom(
+                                                        focus = centroid,
+                                                        w = w,
+                                                        h = h,
+                                                        pan = localPan,
+                                                        oldZoom = localZoom,
+                                                        newZoom = nextZoom,
+                                                    ),
+                                                    w,
+                                                    h,
+                                                    nextZoom,
                                                 )
                                                 pan = localPan
                                                 localZoom = nextZoom
@@ -232,9 +247,14 @@ fun MoodMap(
                                     }
                                 } else if (panChange.x != 0f || panChange.y != 0f) {
                                     // Two-finger pan when scale is idle.
-                                    localPan = Offset(
-                                        localPan.x - panChange.x / localZoom,
-                                        localPan.y - panChange.y / localZoom,
+                                    localPan = clampPan(
+                                        Offset(
+                                            localPan.x - panChange.x / localZoom,
+                                            localPan.y - panChange.y / localZoom,
+                                        ),
+                                        w,
+                                        h,
+                                        localZoom,
                                     )
                                     pan = localPan
                                 }
@@ -270,7 +290,15 @@ fun MoodMap(
                                     aimed = true
                                     scheduleLensCommit()
                                 } else {
-                                    localPan = Offset(localPan.x - panChange.x / localZoom, localPan.y - panChange.y / localZoom)
+                                    localPan = clampPan(
+                                        Offset(
+                                            localPan.x - panChange.x / localZoom,
+                                            localPan.y - panChange.y / localZoom,
+                                        ),
+                                        w,
+                                        h,
+                                        localZoom,
+                                    )
                                     pan = localPan
                                 }
                                 pressed.forEach { if (it.positionChanged()) it.consume() }
@@ -332,7 +360,7 @@ private fun StarFieldLayer(
                     radius = min(w, h) * 0.95f,
                 ),
             )
-            drawGalaxy(field, MapLod.galaxyAlpha(zoom))
+            drawGalaxy(field, MapLod.galaxyAlpha(zoom), pan, zoom)
         }
         val glow = MapLod.glowScale(zoom)
         val labelCandidates = ArrayList<Pair<Offset, TrackRow>>(32)
@@ -560,6 +588,49 @@ internal fun lensHitRadiusPx(radius: Float, w: Float, h: Float, zoom: Float): Fl
     val minDim = min(w, h)
     val raw = radius.coerceIn(LENS_RADIUS_MIN, LENS_RADIUS_MAX) * minDim * zoom
     return min(raw, MapLod.LENS_HIT_CAP * minDim)
+}
+
+internal fun pointerOnLensRing(dist: Float, radiusPx: Float): Boolean {
+    val inner = radiusPx * 0.70f
+    val outer = radiusPx * 1.20f
+    return dist in inner..outer
+}
+
+internal fun pointerInLensDisk(dist: Float, radiusPx: Float): Boolean {
+    return dist <= radiusPx * 1.12f
+}
+
+/** Compact / 1×: whole disk. Dug-in: ring only, so the interior can pan and pinch-zoom. */
+internal fun pointerMovesLens(dist: Float, radiusPx: Float, zoom: Float, compact: Boolean): Boolean {
+    if (compact) return true
+    return if (zoom >= MapLod.RING_GRAB_ZOOM) {
+        pointerOnLensRing(dist, radiusPx)
+    } else {
+        pointerInLensDisk(dist, radiusPx)
+    }
+}
+
+internal fun pinchResizesLens(dist: Float, radiusPx: Float, zoom: Float, compact: Boolean): Boolean {
+    if (compact) return true
+    return if (zoom >= MapLod.RING_GRAB_ZOOM) {
+        pointerOnLensRing(dist, radiusPx)
+    } else {
+        pointerInLensDisk(dist, radiusPx)
+    }
+}
+
+/** Keep some of the mood map on screen so 10× pan cannot lose the sky. */
+internal fun clampPan(pan: Offset, w: Float, h: Float, zoom: Float): Offset {
+    if (zoom <= 0f || w <= 0f || h <= 0f) return pan
+    val pad = min(w, h) * 0.12f
+    fun axis(panV: Float, center: Float, size: Float): Float {
+        val minAllowed = pad - size * zoom
+        val maxAllowed = size - pad
+        val minScreen = center * (1f - zoom) - panV * zoom
+        val clamped = minScreen.coerceIn(min(minAllowed, maxAllowed), max(minAllowed, maxAllowed))
+        return (center * (1f - zoom) - clamped) / zoom
+    }
+    return Offset(axis(pan.x, w / 2f, w), axis(pan.y, h / 2f, h))
 }
 
 private enum class PinchMode { Resize, Zoom }

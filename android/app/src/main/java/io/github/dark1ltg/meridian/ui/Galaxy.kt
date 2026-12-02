@@ -70,24 +70,47 @@ internal fun galaxyField(seed: Int = 42, count: Int = 1600): List<FieldStar> {
     }
 }
 
-internal fun DrawScope.drawGalaxy(stars: List<FieldStar>, alpha: Float = 1f) {
+internal fun fieldToPx(
+    x: Float,
+    y: Float,
+    w: Float,
+    h: Float,
+    pan: Offset,
+    zoom: Float,
+): Offset {
+    val cx = w / 2f
+    val cy = h / 2f
+    return Offset(
+        cx + (x * w - cx - pan.x) * zoom,
+        cy + (y * h - cy - pan.y) * zoom,
+    )
+}
+
+internal fun DrawScope.drawGalaxy(
+    stars: List<FieldStar>,
+    alpha: Float = 1f,
+    pan: Offset = Offset.Zero,
+    zoom: Float = 1f,
+) {
     val a = alpha.coerceIn(0f, 1f)
     val w = size.width
     val h = size.height
-    nebulaBlob(Color(0xFF8B2BB0), Offset(w * 0.42f, h * 0.40f), size.minDimension * 0.58f, 0.62f * a)
-    nebulaBlob(Color(0xFF1A5CB8), Offset(w * 0.62f, h * 0.32f), size.minDimension * 0.50f, 0.48f * a)
-    nebulaBlob(Color(0xFFD4452E), Offset(w * 0.34f, h * 0.58f), size.minDimension * 0.42f, 0.38f * a)
-    nebulaBlob(Color(0xFF2EC4FF), Offset(w * 0.72f, h * 0.62f), size.minDimension * 0.38f, 0.28f * a)
-    nebulaBlob(Color(0xFFFFC14D), Offset(w * 0.50f, h * 0.46f), size.minDimension * 0.24f, 0.34f * a)
+    val blobScale = zoom.coerceIn(1f, 2.4f)
+    nebulaBlob(Color(0xFF8B2BB0), fieldToPx(0.42f, 0.40f, w, h, pan, zoom), size.minDimension * 0.58f * blobScale, 0.62f * a)
+    nebulaBlob(Color(0xFF1A5CB8), fieldToPx(0.62f, 0.32f, w, h, pan, zoom), size.minDimension * 0.50f * blobScale, 0.48f * a)
+    nebulaBlob(Color(0xFFD4452E), fieldToPx(0.34f, 0.58f, w, h, pan, zoom), size.minDimension * 0.42f * blobScale, 0.38f * a)
+    nebulaBlob(Color(0xFF2EC4FF), fieldToPx(0.72f, 0.62f, w, h, pan, zoom), size.minDimension * 0.38f * blobScale, 0.28f * a)
+    nebulaBlob(Color(0xFFFFC14D), fieldToPx(0.50f, 0.46f, w, h, pan, zoom), size.minDimension * 0.24f * blobScale, 0.34f * a)
+    val sizeScale = MapLod.starSizeScale(zoom)
     stars.forEach { s ->
-        val p = Offset(s.x * w, s.y * h)
+        val p = fieldToPx(s.x, s.y, w, h, pan, zoom)
         if (s.glow > 0f) {
-            drawCircle(s.color.copy(alpha = s.alpha * 0.16f * a), s.glow, p)
-            drawCircle(s.color.copy(alpha = s.alpha * 0.32f * a), s.glow * 0.45f, p)
+            drawCircle(s.color.copy(alpha = s.alpha * 0.16f * a), s.glow * sizeScale, p)
+            drawCircle(s.color.copy(alpha = s.alpha * 0.32f * a), s.glow * 0.45f * sizeScale, p)
         }
-        drawCircle(s.color.copy(alpha = s.alpha * a), s.r, p)
+        drawCircle(s.color.copy(alpha = s.alpha * a), s.r * sizeScale, p)
         if (s.spike) {
-            val len = s.r * 7f
+            val len = s.r * 7f * sizeScale
             drawLine(s.color.copy(alpha = 0.45f * a), Offset(p.x - len, p.y), Offset(p.x + len, p.y), 1.1f)
             drawLine(s.color.copy(alpha = 0.45f * a), Offset(p.x, p.y - len), Offset(p.x, p.y + len), 1.1f)
         }

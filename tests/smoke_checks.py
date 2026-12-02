@@ -723,6 +723,30 @@ def check_urgency_overlay() -> None:
     assert heard[3].quadrant == Quadrant.DEEP, heard[3]
     assert heard[3].urgency < 0.48
 
+    skipped_loved = t(
+        4,
+        valence=0.50,
+        energy=0.70,
+        loved=True,
+        plays=1,
+    )
+    skipped_loved.skip_count = 12
+    fill_loved = {r.track.id: r for r in classify([skipped_loved], charge, set())}
+    assert fill_loved[4].quadrant == Quadrant.NOW, fill_loved[4]
+
+    pinned_hot = t(5, valence=0.50, energy=0.70, loved=True, plays=8)
+    pinned_hot.pinned = True
+    pin_ranked = {r.track.id: r for r in classify([pinned_hot], dim, set())}
+    assert pin_ranked[5].quadrant == Quadrant.NOW, pin_ranked[5]
+
+    cluster = [
+        t(10 + i, valence=0.50, energy=0.70, loved=True, plays=8)
+        for i in range(4)
+    ]
+    dim_cluster = classify(cluster, dim, set())
+    assert any(r.quadrant == Quadrant.NOW for r in dim_cluster), dim_cluster
+    assert sum(1 for r in dim_cluster if r.quadrant == Quadrant.NOW) == 1
+
 
 def check_mood_map_helpers() -> None:
     from PySide6.QtWidgets import QApplication

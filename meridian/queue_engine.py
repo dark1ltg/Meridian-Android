@@ -210,18 +210,33 @@ def mix_counts(ctx: Context) -> tuple[int, int, int, int, int]:
 
 
 def _apply_now_urgency_overlay(ranked: list[RankedTrack], explicit_ids: set[int]) -> None:
-    """Correct NOW mismatches after distance rings. Neighborhood is unchanged."""
+    """Correct NOW mismatches after distance rings. Neighborhood is unchanged.
+
+    Pins stay NOW (position lock should not dump the box). Loved tracks can
+    wait in DEEP when they are wrong for this moment, but they never become
+    FILL. If several NOW tracks would all leave, keep the most-this-moment one
+    so a full neighborhood does not show an empty NOW box.
+    """
+    demoted: list[RankedTrack] = []
     for item in ranked:
         if item.track.id in explicit_ids or item.quadrant != Quadrant.NOW:
             continue
+        if item.track.pinned:
+            continue
         if item.importance >= _IMPORTANCE_HIGH and item.urgency < _URGENCY_LOW:
             item.quadrant = Quadrant.DEEP
+            demoted.append(item)
         elif (
             item.importance < _IMPORTANCE_HIGH
             and item.urgency >= _URGENCY_HIGH
-            and not item.track.pinned
+            and not item.track.loved
         ):
             item.quadrant = Quadrant.FILL
+            demoted.append(item)
+    now_empty = not any(r.quadrant == Quadrant.NOW for r in ranked)
+    if demoted and now_empty and len(demoted) > 1:
+        best = max(demoted, key=lambda r: (r.urgency, r.fit, r.importance))
+        best.quadrant = Quadrant.NOW
 
 
 def classify(tracks: list[Track], ctx: Context, explicit_ids: set[int]) -> list[RankedTrack]:
