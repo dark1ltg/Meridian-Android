@@ -5,14 +5,18 @@ All notable Meridian releases are listed here.
 - **Android APK:** [dark1ltg/Meridian-Android/releases](https://github.com/dark1ltg/Meridian-Android/releases)
 - **Linux AppImage:** [dark1ltg/Meridian/releases](https://github.com/dark1ltg/Meridian/releases)
 
-## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-02
+## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-06
 
-Published on this repo’s Releases page (**versionCode 166** / versionName 1.3.6). Feature overview: [README](README.md).
+Published on this repo’s Releases page (**versionCode 167** / versionName 1.3.6). Feature overview: [README](README.md).
 
 - **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `6039314d114870326d75e98921fe3dfa03778419685b55e14672c151c739d6a9`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
 - **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `36ad4479c3119ed03d9214661a1ebf38b80b466ecd6669de923b7ea1458ea610`) — full tree at the release commit
 
 Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
+
+### versionCode 167
+- **Chrome**: tap a queue or matrix row to play, hold for Why; Why overlay uses the Now Playing close chevron; pin/love flash Pinned/Moved and Loved/Unloved
+- **Map**: Kinetic/Still on the left of the sky, Shadow/Glow along the bottom; empty library is Allow, Add music, and Folder (Scan/Listen stay under More)
 
 ### versionCode 166
 - **Map pin**: a title under the finger wins over the lens; pin follows the star, not the title box; packed stars whose titles were dropped still pin if you hold the star; lift after the tick pins in place (pinch still cancels)
