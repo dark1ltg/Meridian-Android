@@ -7,12 +7,15 @@ All notable Meridian releases are listed here.
 
 ## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-06
 
-Published on this repo’s Releases page (**versionCode 173** / versionName 1.3.6). Feature overview: [README](README.md).
+Published on this repo’s Releases page (**versionCode 174** / versionName 1.3.6). Feature overview: [README](README.md).
 
 - **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `06a968d417542d30b67caaacac44bcc9e0a794c90a39bb2d7d0457728ff9df0e`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
 - **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `4b744a555395a94565db54db17476d823e496b9f48e4b53d548a9bdf17ec1feb`) — full tree at the release commit
 
 Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
+
+### versionCode 174
+- **Docs / source**: map screenshot and release notes match mood-space axis labels and More-only library setup; published source tree refreshed to match
 
 ### versionCode 173
 - **Map**: empty-library copy points to More instead of removed on-map Add/Scan actions
