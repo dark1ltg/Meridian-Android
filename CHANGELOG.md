@@ -9,8 +9,8 @@ All notable Meridian releases are listed here.
 
 Published on this repo’s Releases page (**versionCode 169** / versionName 1.3.6). Feature overview: [README](README.md).
 
-- **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `22c3c43b1fbd6ab8818a7a87a529f400f04301443d505adddc19354fb6b07674`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
-- **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `99f717473db40ae3bcb99189915ddd8e63bfc9f9c488a8ca86a7eed98f8d8aa4`) — full tree at the release commit
+- **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `f2963f620e6ad4ac70e2c5bdf8647a551a61cebcf43478f822a1066705ea2994`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
+- **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `99409d046207f1a6f674c6fcd99982c5fa6124cbb21cf149a6eb889b62fd5339`) — full tree at the release commit
 
 Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
 
