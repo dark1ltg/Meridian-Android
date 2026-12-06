@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -457,29 +456,37 @@ private fun MapTopBar(onMenu: () -> Unit, onSearch: () -> Unit, mode: String) {
 
 @Composable
 internal fun MapAxes(modifier: Modifier = Modifier) {
-    // Plot axes over the sky: energy up the left edge, valence along the bottom.
+    // One word per edge — matches moodToPx: up=Kinetic, down=Still, left=Shadow, right=Glow.
     val label = Color(0xFFB8C0D4)
-    Box(modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .fillMaxHeight()
-                .align(Alignment.CenterStart)
-                .padding(start = 10.dp, top = 4.dp, bottom = 4.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text("Kinetic", color = label, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-            Text("Still", color = label, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-        }
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .padding(start = 56.dp, end = 12.dp, bottom = 2.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text("Shadow", color = label, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-            Text("Glow", color = label, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-        }
+    Box(modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
+        Text(
+            "Kinetic",
+            color = label,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.align(Alignment.TopCenter),
+        )
+        Text(
+            "Still",
+            color = label,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+        Text(
+            "Shadow",
+            color = label,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.align(Alignment.CenterStart),
+        )
+        Text(
+            "Glow",
+            color = label,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.align(Alignment.CenterEnd),
+        )
     }
 }
 
