@@ -546,7 +546,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
             if (folders.isEmpty() && uriTracks.isEmpty()) {
                 _state.update {
                     it.copy(
-                        message = "No playable music found. Allow access, Add folder, or Index all audio.",
+                        message = "No playable music found. Open More to allow access, add a folder, or index audio.",
                     )
                 }
                 return@startWork
@@ -619,7 +619,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         _state.update {
             it.copy(
                 message = when {
-                    it.snapshot.trackCount == 0 -> "Add Music, then Scan. Files stay on this phone."
+                    it.snapshot.trackCount == 0 -> "Open More to add music. Files stay on this phone."
                     else -> it.message
                 },
             )
@@ -691,7 +691,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val msg = when {
             !merged.ok -> merged.error.ifBlank { "Something went wrong." }
             merged.status.isNotBlank() -> merged.status
-            merged.trackCount == 0 -> "Add Music, then Scan. Files stay on this phone."
+            merged.trackCount == 0 -> "Open More to add music. Files stay on this phone."
             else -> "${merged.trackCount} tracks · ${merged.bandLabel} · ${merged.mode.replaceFirstChar { it.uppercase() }}"
         }
         _state.update { it.copy(snapshot = merged, message = msg, job = merged.job) }
