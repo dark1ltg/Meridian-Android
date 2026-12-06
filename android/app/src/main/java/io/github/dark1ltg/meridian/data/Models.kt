@@ -74,6 +74,16 @@ data class EngineSnapshot(
     }
 }
 
+fun EngineSnapshot.trackById(id: Int): TrackRow? =
+    queue.find { it.id == id }
+        ?: now.find { it.id == id }
+        ?: deep.find { it.id == id }
+        ?: fill.find { it.id == id }
+        ?: shelf.find { it.id == id }
+        ?: stars.find { it.id == id }
+        ?: search.find { it.id == id }
+        ?: current?.takeIf { it.id == id }
+
 fun emptySnapshot() = EngineSnapshot(
     ok = true,
     error = "",

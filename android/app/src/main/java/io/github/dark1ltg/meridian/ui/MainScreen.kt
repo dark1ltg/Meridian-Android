@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.dark1ltg.meridian.data.TrackRow
+import io.github.dark1ltg.meridian.data.trackById
 import io.github.dark1ltg.meridian.ui.theme.Card
 import io.github.dark1ltg.meridian.ui.theme.Cream
 import io.github.dark1ltg.meridian.ui.theme.Ink
@@ -167,25 +169,19 @@ fun MainScreen(
             toast = null
         }
     }
+    val snap = ui.snapshot
     val flash: (String) -> Unit = { toast = it }
     val pinWithFlash: (Int, Float, Float) -> Unit = { id, v, e ->
+        val already = snap.trackById(id)?.pinned == true
         onPin(id, v, e)
-        flash("Pinned")
+        flash(pinFlashLabel(already))
     }
     val loveWithFlash: (Int) -> Unit = { id ->
+        val wasLoved = snap.trackById(id)?.loved == true
         onLove(id)
-        flash("Loved")
+        flash(loveFlashLabel(wasLoved))
     }
-    val snap = ui.snapshot
-    val whyTrack = (overlay as? Overlay.Why)?.id?.let { id ->
-        snap.queue.find { it.id == id }
-            ?: snap.now.find { it.id == id }
-            ?: snap.deep.find { it.id == id }
-            ?: snap.fill.find { it.id == id }
-            ?: snap.shelf.find { it.id == id }
-            ?: snap.stars.find { it.id == id }
-            ?: snap.current?.takeIf { it.id == id }
-    }
+    val whyTrack = (overlay as? Overlay.Why)?.id?.let { id -> snap.trackById(id) }
     val showJob = ui.busy || ui.job.running
 
     Box(Modifier.fillMaxSize()) {
@@ -208,8 +204,6 @@ fun MainScreen(
                 },
                 onTab = { tab = it },
                 onCancelJob = onCancelJob,
-                onScan = onScan,
-                onAnalyze = onAnalyze,
                 onAddFolder = onAddFolder,
                 onIndexAll = onIndexAll,
                 onRecoverAudioAccess = onRecoverAudioAccess,
@@ -342,6 +336,7 @@ fun MainScreen(
                     overlay = Overlay.None
                     tab = AppTab.Map
                 },
+                onClose = { overlay = Overlay.None },
             )
         }
         toast?.let { label ->
@@ -465,6 +460,28 @@ private fun MapTopBar(onMenu: () -> Unit, onSearch: () -> Unit, mode: String) {
 }
 
 @Composable
+internal fun MapAxes(modifier: Modifier = Modifier) {
+    Row(modifier.padding(start = 10.dp, end = 14.dp, top = 4.dp, bottom = 6.dp)) {
+        Column(
+            Modifier.fillMaxHeight(),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text("Kinetic", color = Mute, fontSize = 11.sp)
+            Text("Still", color = Mute, fontSize = 11.sp)
+        }
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .padding(start = 10.dp),
+        ) {
+            Text("Shadow", color = Mute, fontSize = 11.sp, modifier = Modifier.align(Alignment.BottomStart))
+            Text("Glow", color = Mute, fontSize = 11.sp, modifier = Modifier.align(Alignment.BottomEnd))
+        }
+    }
+}
+
+@Composable
 private fun MapTab(
     ui: UiState,
     onLens: (Float, Float, Float) -> Unit,
@@ -479,8 +496,6 @@ private fun MapTab(
     onSearch: () -> Unit,
     onTab: (AppTab) -> Unit,
     onCancelJob: () -> Unit,
-    onScan: () -> Unit,
-    onAnalyze: () -> Unit,
     onAddFolder: () -> Unit,
     onIndexAll: () -> Unit,
     onRecoverAudioAccess: () -> Unit,
@@ -524,7 +539,9 @@ private fun MapTab(
                 .navigationBarsPadding(),
         ) {
             MapTopBar(onMenu = onMenu, onSearch = onSearch, mode = snap.mode)
-            Spacer(Modifier.weight(1f))
+            Box(Modifier.weight(1f)) {
+                MapAxes(Modifier.fillMaxSize().alpha(hudAlpha))
+            }
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -537,15 +554,6 @@ private fun MapTab(
             ) {
                 Column {
                     Column(Modifier.alpha(hudAlpha)) {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text("Shadow   ·   Glow", color = Mute, fontSize = 11.sp)
-                            Text("Still   ·   Kinetic", color = Mute, fontSize = 11.sp)
-                        }
                         Text(
                             when {
                                 skyHint.isNotBlank() -> skyHint
@@ -570,12 +578,19 @@ private fun MapTab(
                             Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             TextButton(onClick = onRecoverAudioAccess) { Text("Allow", color = Orange) }
-                            TextButton(onClick = onIndexAll) { Text("Index", color = Orange) }
+                            Button(
+                                onClick = onIndexAll,
+                                colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = Color.White),
+                                modifier = Modifier.weight(1f).height(40.dp),
+                                shape = RoundedCornerShape(20.dp),
+                            ) {
+                                Text("Add music", fontWeight = FontWeight.SemiBold)
+                            }
                             TextButton(onClick = onAddFolder) { Text("Folder", color = Orange) }
-                            TextButton(onClick = onAnalyze) { Text("Listen", color = Orange) }
                         }
                     }
                     MiniPlayer(

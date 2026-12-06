@@ -18,12 +18,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -49,6 +51,7 @@ fun WhyTrackScreen(
     snapshot: EngineSnapshot,
     onPlay: () -> Unit,
     onViewInMap: () -> Unit,
+    onClose: () -> Unit = {},
 ) {
     val cards = whyCards(track, snapshot.bandLabel, snapshot.mode)
     Box(Modifier.fillMaxSize()) {
@@ -56,9 +59,11 @@ fun WhyTrackScreen(
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(20.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
         ) {
-            Spacer(Modifier.height(24.dp))
+            IconButton(onClick = onClose) {
+                Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Close", tint = Ink)
+            }
             Text(
                 track.title,
                 color = Cream,
