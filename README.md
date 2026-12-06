@@ -28,8 +28,8 @@ On the phone: open the APK, allow install from that source if asked. Needs **And
 ## Features
 
 - **Mood map** — pan empty sky, drag near the lens to aim it, pinch inside the lens to resize, pinch outside to dive-zoom; star titles appear when zoomed. Lens motion is a local overlay (Titan 2 / 1440² class) so aiming stays at display refresh; HUD fades while aiming; queues follow on lift or idle
-- **Empty library** — Index / Folder / Scan / Listen actions on the map when nothing is indexed yet
-- **Listen matrix** — Context tab is matrix-only on the night sky (NOW / DEEP / FILL / SHELF)
+- **Empty library** — Add music / Folder on the map when nothing is indexed yet; Scan and Listen stay under More
+- **Listen matrix** — Context tab is matrix-only on the night sky (NOW / DEEP / FILL / SHELF); tap a title to play, hold for Why
 - **Context queue** — replenishes from the lens, time of day, and listening mode (Focus, Wander, Charge, Dim)
 - **Library** — add a real directory via the system picker; Listen is the primary library verb (Scan / Rescan under Advanced); progress shows once per surface and can be cancelled
 - **Honest why** — queue reasons use fit, importance, love, pins, play/skip counts, clock band, and mode
@@ -37,7 +37,7 @@ On the phone: open the APK, allow install from that source if asked. Needs **And
 - **Crossfade** — ~3s overlap between tracks (always-on dual-deck)
 - **Decode** — Listen prefers MediaCodec, then Media3 FFmpeg JNI (`libffmpegJNI.so` in the release APK) when the platform codec cannot open a file
 - **Local analysis** — tags plus intro / mid / late 12s listens (same 1.3.6 honesty as desktop); bundled **aubio** (`libmeridian_aubio.so`) for tempo/onset cues
-- **Pins, love & search** — drag a star to lock its mood; pin/love flash confirmation; debounced search by title, artist, album, or path
+- **Pins, love & search** — drag a star to lock its mood; pin/love flash Pinned/Moved and Loved/Unloved; tap a queue row to play, hold for Why; debounced search by title, artist, album, or path
 
 Minimum: **Android 8.0 (API 26)**. Default library folder: the device **Music** directory. Grant `READ_EXTERNAL_STORAGE` (Android 8–12) or `READ_MEDIA_AUDIO` (13+).
 

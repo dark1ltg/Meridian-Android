@@ -1,7 +1,8 @@
 package io.github.dark1ltg.meridian.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -118,11 +119,12 @@ fun ContextScreen(
                 .height(48.dp),
             shape = RoundedCornerShape(24.dp),
         ) {
-            Text("Play Context", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            Text(playContextLabel(snapshot.current != null), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MatrixCell(
     title: String,
@@ -147,29 +149,33 @@ private fun MatrixCell(
             Text("—", color = Mute, modifier = Modifier.padding(top = 12.dp), fontSize = 12.sp)
         } else {
             tracks.take(6).forEach { row ->
-                Text(
-                    row.title,
-                    color = if (row.id == currentId) Orange else Ink,
-                    fontFamily = UbuntuCondensed,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
+                Column(
+                    Modifier
                         .fillMaxWidth()
-                        .clickable { onWhy(row.id) }
+                        .combinedClickable(
+                            onClick = { onPlay(row.id) },
+                            onLongClick = { onWhy(row.id) },
+                            onLongClickLabel = "Why",
+                        )
                         .padding(top = 6.dp),
-                )
-                Text(
-                    row.artist,
-                    color = Mute,
-                    fontFamily = UbuntuCondensed,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onPlay(row.id) },
-                )
+                ) {
+                    Text(
+                        row.title,
+                        color = if (row.id == currentId) Orange else Ink,
+                        fontFamily = UbuntuCondensed,
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        row.artist,
+                        color = Mute,
+                        fontFamily = UbuntuCondensed,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

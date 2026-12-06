@@ -7,10 +7,10 @@ Playback uses AndroidX **Media3 / ExoPlayer**. The engine is CPython 3.12 via **
 ## What you get
 
 - Mood map as a nebula: drag empty sky to pan, drag near the lens to aim it, pinch inside the lens to resize, pinch outside to zoom; tap a star to play, drag a star to pin. Titles show when zoomed in. The ring itself is a cheap overlay so aiming stays smooth on a Unihertz Titan 2 (1440×1440, Dimensity 7300 / Mali-G615); HUD mood words fade while aiming; the neighborhood queue updates when you lift or pause.
-- Empty library surfaces Index / Folder / Scan / Listen on the map; pin and love flash a short confirmation
-- Bottom navigation: Map, Queue, Context (listen matrix on the night sky), More (folders, Listen primary, Scan / Rescan under Advanced)
+- Empty library surfaces Add music / Folder on the map; pin and love flash Pinned/Moved and Loved/Unloved
+- Bottom navigation: Map, Queue, Context (listen matrix on the night sky), More (folders, Listen primary, Scan / Rescan under Advanced). Queue and Context tap to play; hold for Why.
 - Onboarding, music-folder permission, now playing (love + volume), and engine-backed “why this track”
-- Play Context starts the neighborhood queue from the lens
+- Play Context starts the neighborhood queue from the lens; the button reads Renew once a track is current
 - Modes: Focus, Wander, Charge, Dim (mode chip in the top bar; also under More → Audio)
 - Debounced search, love, skip / previous
 - Add extra folders with the system directory picker (SAF). Meridian keeps a persistable read grant for each tree, indexes via `DocumentFile` (filesystem walk when Android exposes a listable `/storage/…` path, otherwise `content:` URI tracks), and Remove drops the folder row, its tracks, and the grant. **Index all audio on this phone** pulls directories from the system music catalog (MediaStore).

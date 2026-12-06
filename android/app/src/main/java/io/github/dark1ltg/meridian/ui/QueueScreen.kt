@@ -1,9 +1,9 @@
 package io.github.dark1ltg.meridian.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,6 +78,7 @@ fun QueueScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun QueueRow(
     index: Int,
@@ -93,7 +94,7 @@ internal fun QueueRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(if (active) Color(0x22FF7A1A) else Color.Transparent)
-            .clickable(onClick = onPlay)
+            .combinedClickable(onClick = onPlay, onLongClick = onOpenWhy, onLongClickLabel = "Why")
             .padding(vertical = 8.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -109,8 +110,7 @@ internal fun QueueRow(
         Column(
             Modifier
                 .weight(1f)
-                .padding(horizontal = 12.dp)
-                .clickable(onClick = onOpenWhy),
+                .padding(horizontal = 12.dp),
         ) {
             Text(
                 row.title,

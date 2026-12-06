@@ -7,6 +7,15 @@ import io.github.dark1ltg.meridian.ui.theme.Now
 import io.github.dark1ltg.meridian.ui.theme.Shelf
 import kotlin.math.hypot
 
+fun playContextLabel(hasCurrent: Boolean): String =
+    if (hasCurrent) "Renew" else "Play Context"
+
+fun loveFlashLabel(wasLoved: Boolean): String =
+    if (wasLoved) "Unloved" else "Loved"
+
+fun pinFlashLabel(alreadyPinned: Boolean): String =
+    if (alreadyPinned) "Moved" else "Pinned"
+
 fun formatMs(ms: Long): String {
     if (ms <= 0L) return "0:00"
     val total = (ms / 1000L).toInt()
