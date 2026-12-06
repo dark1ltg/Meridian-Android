@@ -150,6 +150,8 @@ jobs:
           else
             VC="$(python3 -c 'import re,pathlib; print(re.search(r"versionCode\s*=\s*(\d+)", pathlib.Path("android/app/build.gradle.kts").read_text()).group(1))')"
             git commit -m "Docs: checksums for versionCode ${VC}"
+            git fetch origin main
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
           tag="${{ github.event.inputs.tag || 'v1.3.6' }}"
