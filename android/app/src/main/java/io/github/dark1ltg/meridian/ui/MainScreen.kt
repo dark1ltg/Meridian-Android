@@ -455,42 +455,6 @@ private fun MapTopBar(onMenu: () -> Unit, onSearch: () -> Unit, mode: String) {
 }
 
 @Composable
-internal fun MapAxes(modifier: Modifier = Modifier) {
-    // One word per edge — matches moodToPx: up=Kinetic, down=Still, left=Shadow, right=Glow.
-    val label = Color(0xFFB8C0D4)
-    Box(modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
-        Text(
-            "Kinetic",
-            color = label,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
-        Text(
-            "Still",
-            color = label,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
-        Text(
-            "Shadow",
-            color = label,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.align(Alignment.CenterStart),
-        )
-        Text(
-            "Glow",
-            color = label,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.align(Alignment.CenterEnd),
-        )
-    }
-}
-
-@Composable
 private fun MapTab(
     ui: UiState,
     onLens: (Float, Float, Float) -> Unit,
@@ -537,15 +501,7 @@ private fun MapTab(
             onPin = onPin,
             onHover = onHover,
             lensAim = lensAim,
-        )
-        // Axis words sit on the sky itself (above the map, under chrome), not in the HUD stack.
-        MapAxes(
-            Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(top = 52.dp, bottom = 200.dp)
-                .alpha(hudAlpha),
+            axesAlpha = hudAlpha,
         )
         Column(
             Modifier

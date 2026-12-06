@@ -104,6 +104,8 @@ fun MoodMap(
     previewZoom: Float = 1f,
     onHover: (String) -> Unit = {},
     lensAim: LensAim? = null,
+    /** 0..1 opacity for Kinetic/Still/Shadow/Glow edge words (world-anchored). */
+    axesAlpha: Float = 1f,
 ) {
     val config = LocalConfiguration.current
     val density = LocalDensity.current
@@ -128,6 +130,14 @@ fun MoodMap(
         AndroidPaint().apply {
             color = android.graphics.Color.argb(210, 246, 240, 232)
             textSize = 26f
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+    }
+    val axisPaint = remember {
+        AndroidPaint().apply {
+            color = android.graphics.Color.argb(200, 184, 192, 212)
+            textSize = 28f
             isAntiAlias = true
             isFakeBoldText = true
         }
@@ -387,6 +397,8 @@ fun MoodMap(
             showSky = showSky,
             compact = compact,
             labelPaint = labelPaint,
+            axisPaint = axisPaint,
+            axesAlpha = axesAlpha,
         )
         LensChromeLayer(
             aim = aim,
@@ -408,6 +420,8 @@ private fun StarFieldLayer(
     showSky: Boolean,
     compact: Boolean,
     labelPaint: AndroidPaint,
+    axisPaint: AndroidPaint,
+    axesAlpha: Float,
 ) {
     Canvas(Modifier.fillMaxSize()) {
         val w = size.width
@@ -444,6 +458,9 @@ private fun StarFieldLayer(
                 drawCircle(color.copy(alpha = 0.85f), (core * 0.7f).coerceAtLeast(1.4f), p)
             }
         }
+        if (showSky && !compact && axesAlpha > 0.01f) {
+            drawMoodAxisLabels(w, h, pan, zoom, axisPaint, axesAlpha)
+        }
         collectStarLabels(stars, w, h, pan, zoom, compact).forEach { placed ->
             drawStarLabelAt(placed.drawAt, placed.title, labelPaint)
         }
@@ -451,6 +468,48 @@ private fun StarFieldLayer(
             if (!compact) drawStarLabelAt(Offset(p.x + 10f, p.y - 26f), text, labelPaint)
         }
     }
+}
+
+/** Edge midpoints of the unit mood square — same space as stars / lens. */
+internal data class MoodAxisLabel(val text: String, val valence: Float, val energy: Float)
+
+internal val MOOD_AXIS_LABELS = listOf(
+    MoodAxisLabel("Kinetic", valence = 0.5f, energy = 1f),
+    MoodAxisLabel("Still", valence = 0.5f, energy = 0f),
+    MoodAxisLabel("Shadow", valence = 0f, energy = 0.5f),
+    MoodAxisLabel("Glow", valence = 1f, energy = 0.5f),
+)
+
+internal fun DrawScope.drawMoodAxisLabels(
+    w: Float,
+    h: Float,
+    pan: Offset,
+    zoom: Float,
+    paint: AndroidPaint,
+    alpha: Float,
+) {
+    val a = (paint.alpha * alpha.coerceIn(0f, 1f)).toInt().coerceIn(0, 255)
+    if (a <= 0) return
+    val saved = paint.alpha
+    paint.alpha = a
+    for (label in MOOD_AXIS_LABELS) {
+        val p = moodToPx(label.valence, label.energy, w, h, pan, zoom)
+        if (!MapLod.onScreen(p.x, p.y, w, h, pad = 48f)) continue
+        val tw = paint.measureText(label.text)
+        // Nudge text inward from the edge so it stays readable when the anchor is on-screen.
+        val x = when {
+            label.valence <= 0.01f -> p.x + 10f
+            label.valence >= 0.99f -> p.x - tw - 10f
+            else -> p.x - tw * 0.5f
+        }
+        val y = when {
+            label.energy >= 0.99f -> p.y + paint.textSize
+            label.energy <= 0.01f -> p.y - 6f
+            else -> p.y + paint.textSize * 0.35f
+        }
+        drawContext.canvas.nativeCanvas.drawText(label.text, x, y, paint)
+    }
+    paint.alpha = saved
 }
 
 @Composable

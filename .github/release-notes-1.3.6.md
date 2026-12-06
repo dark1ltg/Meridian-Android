@@ -1,4 +1,4 @@
-Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) page (refreshed **2026-12-06**, **versionCode 171**).
+Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) page (refreshed **2026-12-06**, **versionCode 172**).
 
 ## Downloads
 
@@ -13,6 +13,10 @@ Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://
 sha256sum -c Meridian-1.3.6-arm64.apk.sha256
 adb install -r Meridian-1.3.6-arm64.apk
 ```
+
+## What’s new in versionCode 172
+
+- Axis words (Kinetic / Still / Shadow / Glow) are fixed in mood space and pan/zoom with the map
 
 ## What’s new in versionCode 171
 
@@ -98,7 +102,7 @@ Full feature overview: [README](https://github.com/dark1ltg/Meridian-Android#hig
 
 ## Notes
 
-- Minimum **Android 8.0 (API 26)**; **versionCode 171** / versionName 1.3.6
+- Minimum **Android 8.0 (API 26)**; **versionCode 172** / versionName 1.3.6
 - arm64-v8a only (Titan 2 / modern phones)
 - Signed with the public sideload key in `android/keystore/` (cert SHA-256 `4af7989ae094e7a5baa426613cdfa67cff09a6082fa18f4997144647b50c28e9`)
 - Listen prefers **native PCM** (`libmeridian_pcm.so`), then **MediaCodec**, then **Media3 FFmpeg** when the platform codec cannot open the file

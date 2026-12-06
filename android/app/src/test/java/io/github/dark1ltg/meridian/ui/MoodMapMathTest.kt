@@ -258,6 +258,22 @@ class MoodMapMathTest {
         assertFalse(inLens(out, 0.50f, 0.50f, 0.22f))
     }
 
+    @Test
+    fun moodAxisLabelsTrackPanAndZoom() {
+        val w = 1440f
+        val h = 1440f
+        val kinetic = MOOD_AXIS_LABELS.first { it.text == "Kinetic" }
+        val glow = MOOD_AXIS_LABELS.first { it.text == "Glow" }
+        val atRest = moodToPx(kinetic.valence, kinetic.energy, w, h, Offset.Zero, 1f)
+        assertEquals(w * 0.5f, atRest.x, 1f)
+        assertEquals(0f, atRest.y, 1f)
+        val zoomed = moodToPx(glow.valence, glow.energy, w, h, Offset.Zero, 2f)
+        val panned = moodToPx(glow.valence, glow.energy, w, h, Offset(80f, 0f), 2f)
+        // Pan right moves world left on screen — same as stars.
+        assertTrue(panned.x < zoomed.x)
+        assertEquals(zoomed.y, panned.y, 0.5f)
+    }
+
     private fun row(id: Int, valence: Float, energy: Float) = TrackRow(
         id = id,
         path = "",
