@@ -37,9 +37,9 @@ Published builds are on **[Releases](https://github.com/dark1ltg/Meridian-Androi
 | Asset | |
 |---|---|
 | **APK** | [`Meridian-1.3.6-arm64.apk`](https://github.com/dark1ltg/Meridian-Android/releases/download/v1.3.6/Meridian-1.3.6-arm64.apk) (~36.2 MB) |
-| **APK SHA-256** | `0d1b3e553d86936a2c9993054da540ee4e1b01e09dbaef3d22729d1b71f6785b` |
+| **APK SHA-256** | `512b576d477eae045bf8045ac7875187732a5fcd7e0f518c1c921c5a6918273a` |
 | **Source** | [`Meridian-1.3.6-src.tar.gz`](https://github.com/dark1ltg/Meridian-Android/releases/download/v1.3.6/Meridian-1.3.6-src.tar.gz) (~5.5 MB) |
-| **Source SHA-256** | `4641500e1890b0a1f55a295c7b8a8ba2b2befe0481f62fe0e19d3911b8781232` |
+| **Source SHA-256** | `01aeccba822213dd79f7a07761821ea44fb3cb9247f36c951a803254665e5b09` |
 | **ABI** | arm64-v8a |
 | **Native** | `libmeridian_aubio.so` + `libffmpegJNI.so` + `libmeridian_pcm.so` |
 
