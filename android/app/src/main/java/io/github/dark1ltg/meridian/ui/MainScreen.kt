@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,7 +41,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -203,10 +203,6 @@ fun MainScreen(
                 },
                 onTab = { tab = it },
                 onCancelJob = onCancelJob,
-                onAddFolder = onAddFolder,
-                onIndexAll = onIndexAll,
-                onAnalyze = onAnalyze,
-                onRecoverAudioAccess = onRecoverAudioAccess,
             )
         } else {
             Column(
@@ -461,31 +457,24 @@ private fun MapTopBar(onMenu: () -> Unit, onSearch: () -> Unit, mode: String) {
 
 @Composable
 internal fun MapAxes(modifier: Modifier = Modifier) {
-    // Kinetic↑ / Still↓ on the left; Shadow→Glow along the bottom. Still sits
-    // above the bottom axis so it does not collide with Shadow.
+    // Plot axes over the sky: energy up the left edge, valence along the bottom.
     val label = Color(0xFFB8C0D4)
-    Box(modifier.padding(start = 12.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)) {
-        Text(
-            "Kinetic",
-            color = label,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.align(Alignment.TopStart),
-        )
-        Text(
-            "Still",
-            color = label,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(bottom = 20.dp),
-        )
+    Box(modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxHeight()
+                .align(Alignment.CenterStart)
+                .padding(start = 10.dp, top = 4.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text("Kinetic", color = label, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            Text("Still", color = label, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        }
         Row(
             Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
-                .padding(start = 52.dp),
+                .padding(start = 56.dp, end = 12.dp, bottom = 2.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text("Shadow", color = label, fontSize = 12.sp, fontWeight = FontWeight.Medium)
@@ -509,10 +498,6 @@ private fun MapTab(
     onSearch: () -> Unit,
     onTab: (AppTab) -> Unit,
     onCancelJob: () -> Unit,
-    onAddFolder: () -> Unit,
-    onIndexAll: () -> Unit,
-    onAnalyze: () -> Unit,
-    onRecoverAudioAccess: () -> Unit,
 ) {
     val snap = ui.snapshot
     val lensAim = remember { LensAim(snap.lensX, snap.lensY, snap.lensRadius) }
@@ -546,6 +531,15 @@ private fun MapTab(
             onHover = onHover,
             lensAim = lensAim,
         )
+        // Axis words sit on the sky itself (above the map, under chrome), not in the HUD stack.
+        MapAxes(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(top = 52.dp, bottom = 200.dp)
+                .alpha(hudAlpha),
+        )
         Column(
             Modifier
                 .fillMaxSize()
@@ -553,9 +547,7 @@ private fun MapTab(
                 .navigationBarsPadding(),
         ) {
             MapTopBar(onMenu = onMenu, onSearch = onSearch, mode = snap.mode)
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                MapAxes(Modifier.fillMaxSize().alpha(hudAlpha))
-            }
+            Spacer(Modifier.weight(1f))
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -586,19 +578,6 @@ private fun MapTab(
                             fontSize = 12.sp,
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
                         )
-                    }
-                    if (emptyLibrary) {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            TextButton(onClick = onRecoverAudioAccess) { Text("Allow", color = Orange) }
-                            TextButton(onClick = onIndexAll) { Text("Index", color = Orange) }
-                            TextButton(onClick = onAddFolder) { Text("Folder", color = Orange) }
-                            TextButton(onClick = onAnalyze) { Text("Listen", color = Orange) }
-                        }
                     }
                     MiniPlayer(
                         track = snap.current,

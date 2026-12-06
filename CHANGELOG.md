@@ -7,15 +7,18 @@ All notable Meridian releases are listed here.
 
 ## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-06
 
-Published on this repo’s Releases page (**versionCode 169** / versionName 1.3.6). Feature overview: [README](README.md).
+Published on this repo’s Releases page (**versionCode 170** / versionName 1.3.6). Feature overview: [README](README.md).
 
 - **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `0d1b3e553d86936a2c9993054da540ee4e1b01e09dbaef3d22729d1b71f6785b`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
 - **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `4641500e1890b0a1f55a295c7b8a8ba2b2befe0481f62fe0e19d3911b8781232`) — full tree at the release commit
 
 Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
 
+### versionCode 170
+- **Map**: drop Allow / Index / Folder / Listen from the map (setup stays under More); Kinetic↑/Still↓ on the left edge and Shadow→Glow along the bottom as real sky axes
+
 ### versionCode 169
-- **Map**: empty library is Allow / Index / Folder / Listen again (no Add music button); Kinetic/Still and Shadow/Glow sit clearly on the sky without overlapping
+- **Map**: empty library briefly restored Allow / Index / Folder / Listen; axis words moved onto the sky
 
 ### versionCode 168
 - **Map**: Kinetic/Still and Shadow/Glow axis placement on the sky (superseded empty-library chrome in 169)

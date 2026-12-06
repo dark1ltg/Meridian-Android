@@ -30,7 +30,7 @@ Meridian is a **local, offline** music player for Android. Every track becomes a
 Your library as a nebula. Kinetic/Still sit on the left of the sky, Shadow/Glow along the bottom. Pan the empty sky, aim the lens by dragging the ring, pinch inside to tighten the neighborhood, pinch outside to dig in up to ~10× toward your fingers. Once you have dug in, pinch the ring to resize the neighborhood; pinch or drag elsewhere to zoom and pan. Zoomed-in titles appear and stagger when stars pack tight; hold a title about a second (the phone ticks when the hold takes), then drag to pin it — or lift after the tick to pin in place. If a title was dropped because stars packed tight, hold the star itself. Dragging a labeled star no longer steals pan or the lens. The ring tracks at display refresh so aiming stays smooth on Titan-class screens.
 
 ### Listen & place
-Meridian takes a short listen of each song (intro / mid / late), then places it honestly on the map — the same mood math as the [Linux desktop app](https://github.com/dark1ltg/Meridian). Tags help; waveform decides. An empty map offers Allow, Index, Folder, and Listen. After you allow music access, Scan and Listen run for you. Play, skip, and the map keep working while Listen is running. Progress is a compact **Listening N / total** chip, not a banner across the sky.
+Meridian takes a short listen of each song (intro / mid / late), then places it honestly on the map — the same mood math as the [Linux desktop app](https://github.com/dark1ltg/Meridian). Tags help; waveform decides. Library setup (Allow, Index, Folder, Scan, Listen) lives under More — the map stays clear. After you allow music access, Scan and Listen run for you. Play, skip, and the map keep working while Listen is running. Progress is a compact **Listening N / total** chip, not a banner across the sky.
 
 ### Context queue
 Point the lens, then play what lives there. **Renew queue** rebuilds from the current listen matrix (not shuffle). **Play Context** syncs a stale queue to where you’re aiming without restarting the song that’s already playing. Modes — Focus, Wander, Charge, Dim — steer how adventurous the next picks feel. Tap a **row (title + artist)** to play; hold for Why. The Queue tab keeps a mini-player above the tabs so skip/pause stay in reach.
@@ -54,7 +54,7 @@ Offline only. No telemetry, no account, no cloud sync. GPL-3.0.
 
 ## Get the app
 
-**Current release:** [v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) · **versionCode 169** · arm64-v8a · Android 8.0+
+**Current release:** [v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) · **versionCode 170** · arm64-v8a · Android 8.0+
 
 | | |
 |---|---|
