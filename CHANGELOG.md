@@ -7,16 +7,19 @@ All notable Meridian releases are listed here.
 
 ## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-06
 
-Published on this repo’s Releases page (**versionCode 167** / versionName 1.3.6). Feature overview: [README](README.md).
+Published on this repo’s Releases page (**versionCode 168** / versionName 1.3.6). Feature overview: [README](README.md).
 
 - **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `22c3c43b1fbd6ab8818a7a87a529f400f04301443d505adddc19354fb6b07674`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
 - **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `99f717473db40ae3bcb99189915ddd8e63bfc9f9c488a8ca86a7eed98f8d8aa4`) — full tree at the release commit
 
 Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
 
+### versionCode 168
+- **Map**: drop the empty-library Add music button (Allow + Folder only; Index stays under More); Kinetic/Still and Shadow/Glow sit clearly on the sky without overlapping
+
 ### versionCode 167
 - **Chrome**: tap a queue or matrix row to play, hold for Why; Why overlay uses the Now Playing close chevron; pin/love flash Pinned/Moved and Loved/Unloved
-- **Map**: Kinetic/Still on the left of the sky, Shadow/Glow along the bottom; empty library is Allow, Add music, and Folder (Scan/Listen stay under More)
+- **Map**: Kinetic/Still on the left of the sky, Shadow/Glow along the bottom; empty library briefly offered Allow, Add music, and Folder (Scan/Listen under More)
 
 ### versionCode 166
 - **Map pin**: a title under the finger wins over the lens; pin follows the star, not the title box; packed stars whose titles were dropped still pin if you hold the star; lift after the tick pins in place (pinch still cancels)

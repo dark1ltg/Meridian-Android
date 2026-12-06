@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -205,7 +204,6 @@ fun MainScreen(
                 onTab = { tab = it },
                 onCancelJob = onCancelJob,
                 onAddFolder = onAddFolder,
-                onIndexAll = onIndexAll,
                 onRecoverAudioAccess = onRecoverAudioAccess,
             )
         } else {
@@ -461,22 +459,35 @@ private fun MapTopBar(onMenu: () -> Unit, onSearch: () -> Unit, mode: String) {
 
 @Composable
 internal fun MapAxes(modifier: Modifier = Modifier) {
-    Row(modifier.padding(start = 10.dp, end = 14.dp, top = 4.dp, bottom = 6.dp)) {
-        Column(
-            Modifier.fillMaxHeight(),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text("Kinetic", color = Mute, fontSize = 11.sp)
-            Text("Still", color = Mute, fontSize = 11.sp)
-        }
-        Box(
+    // Kinetic↑ / Still↓ on the left; Shadow→Glow along the bottom. Still sits
+    // above the bottom axis so it does not collide with Shadow.
+    val label = Color(0xFFB8C0D4)
+    Box(modifier.padding(start = 12.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)) {
+        Text(
+            "Kinetic",
+            color = label,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.align(Alignment.TopStart),
+        )
+        Text(
+            "Still",
+            color = label,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(bottom = 20.dp),
+        )
+        Row(
             Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .padding(start = 10.dp),
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .padding(start = 52.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("Shadow", color = Mute, fontSize = 11.sp, modifier = Modifier.align(Alignment.BottomStart))
-            Text("Glow", color = Mute, fontSize = 11.sp, modifier = Modifier.align(Alignment.BottomEnd))
+            Text("Shadow", color = label, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            Text("Glow", color = label, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -497,7 +508,6 @@ private fun MapTab(
     onTab: (AppTab) -> Unit,
     onCancelJob: () -> Unit,
     onAddFolder: () -> Unit,
-    onIndexAll: () -> Unit,
     onRecoverAudioAccess: () -> Unit,
 ) {
     val snap = ui.snapshot
@@ -539,7 +549,7 @@ private fun MapTab(
                 .navigationBarsPadding(),
         ) {
             MapTopBar(onMenu = onMenu, onSearch = onSearch, mode = snap.mode)
-            Box(Modifier.weight(1f)) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
                 MapAxes(Modifier.fillMaxSize().alpha(hudAlpha))
             }
             Box(
@@ -578,18 +588,9 @@ private fun MapTab(
                             Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             TextButton(onClick = onRecoverAudioAccess) { Text("Allow", color = Orange) }
-                            Button(
-                                onClick = onIndexAll,
-                                colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = Color.White),
-                                modifier = Modifier.weight(1f).height(40.dp),
-                                shape = RoundedCornerShape(20.dp),
-                            ) {
-                                Text("Add music", fontWeight = FontWeight.SemiBold)
-                            }
                             TextButton(onClick = onAddFolder) { Text("Folder", color = Orange) }
                         }
                     }
