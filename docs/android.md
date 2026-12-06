@@ -11,7 +11,7 @@ Product overview (features first): **[README](../README.md)** — includes devic
 | Area | What you get |
 |---|---|
 | **Mood map** | Nebula sky: Kinetic/Still on the left, Shadow/Glow along the bottom. Pan empty space, drag the lens ring to aim, pinch inside to resize, pinch outside to dig in ~10× (once dug in, pinch the ring to resize; pinch or drag elsewhere to zoom and pan); tap a star (or its title) to play. Titles appear when zoomed and stagger when packed; hold a title ~1s (the phone ticks when you can drag), then drag to pin — or lift after the tick to pin in place. If a title was dropped, hold the star itself. Pan and lens grabs are not stolen by nearby stars. Smooth aiming on Titan 2–class (1440×1440). |
-| **Listen** | An empty map offers Allow and Folder; Scan, Index, and Listen stay under More. After Allow (or Scan / Add folder / Index), Meridian indexes, scans, then waveform-listens automatically — same intro/mid/late honesty as desktop **1.3.6**. Play / skip / the map stay live during Analyze. Progress is a compact **Listening N / total** chip with cancel. |
+| **Listen** | An empty map offers Allow, Index, Folder, and Listen. After Allow (or Scan / Add folder / Index), Meridian indexes, scans, then waveform-listens automatically — same intro/mid/late honesty as desktop **1.3.6**. Play / skip / the map stay live during Analyze. Progress is a compact **Listening N / total** chip with cancel. |
 | **Context queue** | **Renew queue** rebuilds from the listen matrix (not shuffle); **Play Context** syncs a stale queue to the lens without restarting the loaded track; modes Focus / Wander / Charge / Dim. Tap a row (title + artist) to play; hold for Why. Queue subtitle names where you aimed and the clock band. |
 | **Matrix** | Context tab: NOW / DEEP / FILL / SHELF on the night sky. The lens picks the neighborhood; boxes split importance (matters to you) from urgency (fits this moment). Each band card scrolls when it holds more tracks than fit. Empty cells say “Nothing parked yet” / “Nothing for this moment yet” (and the matching phrase for the other bands). Tap a row (title + artist) to play; hold for Why. |
 | **Playback** | ~3s dual-deck crossfade; play continues in other apps (pauses for calls, alarms, other media; navigation prompts duck); play/skip during a call wait until hang-up; Pause during a call does not restart audio on the line; Play after another music app still works; Next during a fade credits the outgoing song; pause+Recents keeps the session; Map / Queue mini-player and Now Playing / lockscreen / notification Previous–Next drive the queue; cold-start Play loads the restored current; device lock required to open the UI from media controls. |
@@ -32,7 +32,7 @@ Release CI builds `libffmpegJNI.so` via `android/scripts/build-media3-ffmpeg.sh`
 
 ## Install (release APK + source)
 
-Published builds are on **[Releases](https://github.com/dark1ltg/Meridian-Android/releases)**. Current: **[v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)** (**versionCode 168**, published **2026-12-06**).
+Published builds are on **[Releases](https://github.com/dark1ltg/Meridian-Android/releases)**. Current: **[v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)** (**versionCode 169**, published **2026-12-06**).
 
 | Asset | |
 |---|---|

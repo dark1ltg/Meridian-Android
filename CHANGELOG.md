@@ -7,15 +7,18 @@ All notable Meridian releases are listed here.
 
 ## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-06
 
-Published on this repo’s Releases page (**versionCode 168** / versionName 1.3.6). Feature overview: [README](README.md).
+Published on this repo’s Releases page (**versionCode 169** / versionName 1.3.6). Feature overview: [README](README.md).
 
 - **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `22c3c43b1fbd6ab8818a7a87a529f400f04301443d505adddc19354fb6b07674`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
 - **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `99f717473db40ae3bcb99189915ddd8e63bfc9f9c488a8ca86a7eed98f8d8aa4`) — full tree at the release commit
 
 Aimed at Unihertz Titan 2 class hardware (1440×1440, Dimensity 7300).
 
+### versionCode 169
+- **Map**: empty library is Allow / Index / Folder / Listen again (no Add music button); Kinetic/Still and Shadow/Glow sit clearly on the sky without overlapping
+
 ### versionCode 168
-- **Map**: drop the empty-library Add music button (Allow + Folder only; Index stays under More); Kinetic/Still and Shadow/Glow sit clearly on the sky without overlapping
+- **Map**: Kinetic/Still and Shadow/Glow axis placement on the sky (superseded empty-library chrome in 169)
 
 ### versionCode 167
 - **Chrome**: tap a queue or matrix row to play, hold for Why; Why overlay uses the Now Playing close chevron; pin/love flash Pinned/Moved and Loved/Unloved

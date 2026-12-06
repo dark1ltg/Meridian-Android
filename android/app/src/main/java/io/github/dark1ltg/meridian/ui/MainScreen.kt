@@ -204,6 +204,8 @@ fun MainScreen(
                 onTab = { tab = it },
                 onCancelJob = onCancelJob,
                 onAddFolder = onAddFolder,
+                onIndexAll = onIndexAll,
+                onAnalyze = onAnalyze,
                 onRecoverAudioAccess = onRecoverAudioAccess,
             )
         } else {
@@ -508,6 +510,8 @@ private fun MapTab(
     onTab: (AppTab) -> Unit,
     onCancelJob: () -> Unit,
     onAddFolder: () -> Unit,
+    onIndexAll: () -> Unit,
+    onAnalyze: () -> Unit,
     onRecoverAudioAccess: () -> Unit,
 ) {
     val snap = ui.snapshot
@@ -591,7 +595,9 @@ private fun MapTab(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             TextButton(onClick = onRecoverAudioAccess) { Text("Allow", color = Orange) }
+                            TextButton(onClick = onIndexAll) { Text("Index", color = Orange) }
                             TextButton(onClick = onAddFolder) { Text("Folder", color = Orange) }
+                            TextButton(onClick = onAnalyze) { Text("Listen", color = Orange) }
                         }
                     }
                     MiniPlayer(
