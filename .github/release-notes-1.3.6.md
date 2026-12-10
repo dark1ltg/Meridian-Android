@@ -111,7 +111,7 @@ Full feature overview: [README](https://github.com/dark1ltg/Meridian-Android#hig
 ## Notes
 
 - Minimum **Android 8.0 (API 26)**; **versionCode 174** / versionName 1.3.6
-- arm64-v8a only (Titan 2 / modern phones)
+- arm64-v8a only (tested on Titan 2 and Galaxy Z Fold 6; other modern arm64 phones)
 - Signed with the public sideload key in `android/keystore/` (cert SHA-256 `4af7989ae094e7a5baa426613cdfa67cff09a6082fa18f4997144647b50c28e9`)
 - Listen prefers **native PCM** (`libmeridian_pcm.so`), then **MediaCodec**, then **Media3 FFmpeg** when the platform codec cannot open the file
 - GPL-3.0-only; source tarball matches the tagged tree (see also `SOURCE_OFFER.txt`)
