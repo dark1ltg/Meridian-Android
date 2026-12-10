@@ -68,7 +68,7 @@ sha256sum -c Meridian-1.3.6-arm64.apk.sha256
 adb install -r Meridian-1.3.6-arm64.apk
 ```
 
-On the phone: open the APK and allow install from that source if asked. Tested on **Unihertz Titan 2** and **Samsung Galaxy Z Fold 6**; arm64 Android 8.0+ elsewhere.
+On the phone: open the APK and allow install from that source if asked. Tested on **Unihertz Titan 2** and **Samsung Galaxy Z Fold 6** (cover and inner displays — the UI follows the active screen with no special quirks); arm64 Android 8.0+ elsewhere.
 
 What’s new in each build: **[CHANGELOG](CHANGELOG.md)** · release notes on the [Releases](https://github.com/dark1ltg/Meridian-Android/releases) page.
 
