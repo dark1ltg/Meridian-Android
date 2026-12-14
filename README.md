@@ -2,7 +2,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Android 8+](https://img.shields.io/badge/Android-8.0%2B-green.svg)](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)
-[![Latest](https://img.shields.io/badge/release-v1.3.6%20·%20vc175-informational.svg)](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)
+[![Latest](https://img.shields.io/badge/release-v1.3.6%20·%20vc176-informational.svg)](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)
 
 **Your library is a night sky. Navigate by feel.**
 
@@ -30,7 +30,7 @@ Meridian is a **local, offline** music player for Android. Every track becomes a
 Your library as a nebula. Axis words sit in mood space — Kinetic up, Still down, Shadow left, Glow right — and move with pan/zoom like the stars. Pan the empty sky, aim the lens by dragging the ring, pinch inside to tighten the neighborhood, pinch outside to dig in up to ~10× toward your fingers. Once you have dug in, pinch the ring to resize the neighborhood; pinch or drag elsewhere to zoom and pan. Zoomed-in titles appear and stagger when stars pack tight; hold a title about a second (the phone ticks when the hold takes), then drag to pin it — or lift after the tick to pin in place. If a title was dropped because stars packed tight, hold the star itself. Dragging a labeled star no longer steals pan or the lens. The ring tracks at display refresh so aiming stays smooth on Titan-class screens.
 
 ### Listen & place
-Meridian takes a short listen of each song (intro / mid / late 12s windows, shared with [Linux 1.3.6](https://github.com/dark1ltg/Meridian)), then places it honestly on the map. Tags help; waveform decides. Glow is character (harmony, bass, brightness), not a happy/sad guess. If those three tastes already agree, Listen stops; if they disagree and a window looks unrepresentative, it may slide a few seconds or take one short extra slice. Library setup (Allow music access, Index all audio, Add folder, Scan, Listen) lives under More — the map stays clear. An empty map says “Open More to add music.” After you allow music access, Scan and Listen run for you. Play, skip, and the map keep working while Listen is running. Progress is a compact **Listening N / total** chip, not a banner across the sky.
+Meridian takes a short listen of each song (intro / mid / late 12s windows, shared with [Linux 1.3.6](https://github.com/dark1ltg/Meridian)), then places it honestly on the map. Tags help; waveform decides. Glow is character (harmony, bass, brightness), not a happy/sad guess. Kinetic follows the body of the listen; a lone sting stays texture even on a full 12s taste. If those three tastes already agree, Listen stops; if they disagree and a window looks unrepresentative, it may slide a few seconds or take one short extra slice. When the pulse is steady, stored tempo follows that pulse rather than a half-speed lock. Library setup (Allow music access, Index all audio, Add folder, Scan, Listen) lives under More — the map stays clear. An empty map says “Open More to add music.” After you allow music access, Scan and Listen run for you. Play, skip, and the map keep working while Listen is running. Progress is a compact **Listening N / total** chip, not a banner across the sky.
 
 ### Context queue
 Point the lens, then play what lives there. **Renew queue** rebuilds from the current listen matrix (not shuffle). **Play Context** syncs a stale queue to where you’re aiming without restarting the song that’s already playing. Modes — Focus, Wander, Charge, Dim — steer how adventurous the next picks feel. Tap a **row (title + artist)** to play; hold for Why. The Queue tab keeps a mini-player above the tabs so skip/pause stay in reach.
@@ -54,7 +54,7 @@ Offline only. No telemetry, no account, no cloud sync. GPL-3.0.
 
 ## Get the app
 
-**Current release:** [v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) · **versionCode 175** · arm64-v8a · Android 8.0+
+**Current release:** [v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) · **versionCode 176** · arm64-v8a · Android 8.0+
 
 | | |
 |---|---|

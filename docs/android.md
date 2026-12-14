@@ -20,7 +20,7 @@ Product overview (features first): **[README](../README.md)** — includes devic
 
 Native stack in the release APK: `libmeridian_aubio.so`, `libffmpegJNI.so`, `libmeridian_pcm.so`. UI type is Ubuntu Sans / Ubuntu Condensed (`resources/fonts/`, Ubuntu Font Licence 1.0).
 
-On-device **Listen** shares Linux **1.3.6** intro/mid/late 12s windows, then this tree adds adaptive slide / extra slice only when sections disagree and a window looks unrepresentative. Loudness-normalized cues, Glow as character rather than brightness-as-happiness, placement honesty (dialogue drop, pitch Glow, slope, sub-bass), section-agreed BPM, shape `variable` when the arc is messy, and stored section-disagreement / BPM-confidence leftovers. Queue still steers with shape, timbre, and steer weight. PCM comes from **`libmeridian_pcm.so`** first, then **MediaCodec**, then the **Media3 FFmpeg decoder**. Rhythm uses **aubio**.
+On-device **Listen** shares Linux **1.3.6** intro/mid/late 12s windows, then this tree adds adaptive slide / extra slice only when sections disagree and a window looks unrepresentative. Loudness-normalized cues, Glow as character rather than brightness-as-happiness, placement honesty (dialogue drop, pitch Glow, slope, sub-bass). A lone sting on a full 12s window stays texture. Steady onsets replace a half- or quarter-tempo lock with the folded pulse before sections must agree. Shape `variable` when the arc is messy. A later successful PCM write replaces shape, section arc, and BPM-confidence leftovers. Queue still steers with shape, timbre, and steer weight. PCM comes from **`libmeridian_pcm.so`** first, then **MediaCodec**, then the **Media3 FFmpeg decoder**. Rhythm uses **aubio**.
 
 ```bash
 # rebuild FFmpeg JNI after changing enabled decoders (needs NDK r26+)
@@ -32,7 +32,7 @@ Release CI builds `libffmpegJNI.so` via `android/scripts/build-media3-ffmpeg.sh`
 
 ## Install (release APK + source)
 
-Published builds are on **[Releases](https://github.com/dark1ltg/Meridian-Android/releases)**. Current: **[v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)** (**versionCode 175**, published **2026-12-13**).
+Published builds are on **[Releases](https://github.com/dark1ltg/Meridian-Android/releases)**. Current: **[v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)** (**versionCode 176**, published **2026-12-13**).
 
 | Asset | |
 |---|---|

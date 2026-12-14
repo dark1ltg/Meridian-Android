@@ -7,12 +7,20 @@ All notable Meridian releases are listed here.
 
 ## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-13
 
-Published on this repo’s Releases page (**versionCode 175** / versionName 1.3.6). Feature overview: [README](README.md).
+Published on this repo’s Releases page (**versionCode 176** / versionName 1.3.6). Feature overview: [README](README.md).
 
 - **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `76934521585ddaa9a118f287f789a7577ba32b59fd294e9a2906097fb2122c87`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
 - **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `0f59509c8d37090484006905d030a11abd2d7e4217400fc74d25507c2f851aea`) — full tree at the release commit
 
 Tested on Unihertz Titan 2 (1440×1440, Dimensity 7300) and Samsung Galaxy Z Fold 6 (cover and inner — UI follows the active screen, no fold quirks); arm64 Android 8.0+ elsewhere.
+
+### versionCode 176
+- **Listen sting**: a lone spike on a full 12s window is a sting, not the Kinetic body; re-taste uses the same loudness basis as the profile
+- **Cancel**: stopping Listen during the extra slide or slice does not keep a partial merged listen
+- **Leftovers**: a later successful PCM write replaces shape, section arc, and BPM confidence, including clearing them
+- **BPM**: steady onsets replace a half- or quarter-tempo lock with the folded pulse; sections still agree only after that fold
+- **Calibration**: a stored click-track BPM must sit near the heard pulse, not merely be present
+- **Source**: the archived tree marks the source hash pending until the tarball is published, so it does not embed the previous release digest
 
 ### versionCode 175
 - **Calibration**: synthetic listen set gates repeatability, neighbor clustering, Glow/Kinetic bands, and false BPM

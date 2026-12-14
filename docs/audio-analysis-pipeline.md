@@ -12,7 +12,7 @@ Meridian does **not** listen to the whole song every time.
 On long enough tracks it takes **three 12-second tastes** — **intro**, **mid**, and **late** (about **36 seconds** total).  
 Those tastes are blended with a **mid-heavy** mix (roughly 20% intro / 50% mid / 30% late), not a blind average.  
 If the intro head is near-silent (game cues, long pads), windows **shift onto the first audible stretch** so Meridian isn’t tasting only hush.  
-If the three tastes **already agree**, Listen stops there. If they disagree **and** a window looks quiet, like a sting, or like an internal transition, Meridian may slide that window a few seconds or take one short extra slice — not a 60–90 second full-song listen.
+If the three tastes **already agree**, Listen stops there. If they disagree **and** a window looks quiet, like a sting, or like an internal transition, Meridian may slide that window a few seconds or take one short extra slice — not a 60–90 second full-song listen. A sting check uses the same loudness basis as the profile, so a lone spike on a full 12s window still counts as a sting. Stopping Listen during that extra seek does not save a partial merged listen.
 
 Shorter tracks get **one or two** windows only — Meridian will not triple-sample the same few seconds of audio.
 
@@ -56,7 +56,7 @@ On Android, the same window plan is decoded on-device: **`libmeridian_pcm.so`** 
 - If there is no usable audio **and** no genre/path/keyword evidence, analyze **defers** (`pcm pending`) for a later retry. Tags alone conclude as `seed only` (low-trust).  
 - If a later pass can’t hear audio but Meridian **already kept a good pin** (`pcm pending · kept prior`), that row is **concluded as analyzed** so the whole library isn’t re-queued every launch. **Rescan** still clears analyzed on purpose when you ask for a fresh listen.  
 - If host `ffmpeg` is missing on **desktop**, Meridian still plays music, but analyze leaves stars on genre/folder seeds instead of inventing a waveform placement. Startup shows a warning dialog and a sticky status tip (same idea as the missing-libx264 tip). The Android release APK ships its own PCM/FFmpeg path, so this missing-CLI case does not apply there.  
-- Stopping analyze aborts in-flight decodes (`request_decode_abort` on Android; desktop also kills host `ffmpeg` processes).  
+- Stopping analyze aborts in-flight decodes (`request_decode_abort` on Android; desktop also kills host `ffmpeg` processes), including a decode that happens during the adaptive slide or extra slice. A cancelled re-taste does not write a successful merged profile.
 - Desktop may run **two** analyze workers on flash storage (HDD stays at one). Android Listen always uses **two** workers.
 
 If **aubio** is installed, it also hears tempo / beat-ish clues. Without aubio, Meridian still works; it just has less rhythm info.
@@ -80,14 +80,15 @@ Simple rules of thumb Meridian tries to follow:
 
 - Quiet hiss should **not** look bright and happy.  
 - Brightness belongs on Glow, not “fake energy,” and Glow is **character**, not “happy.” Harmonic tone and bass/sub-bass weight Glow more than raw brightness when the window is noisy or tense. Clear harmonic tone may set Glow from pitch height; muffled listens stay nearer the sticker.  
-- Weird / jumpy timing is a **texture**, not automatic “this is energetic.” Muddy pulse skips the BPM→Kinetic step. Section BPMs must agree (half/double folded) or Meridian stores no waveform BPM.  
+- Weird / jumpy timing is a **texture**, not automatic “this is energetic.” Muddy pulse skips the BPM→Kinetic step. When onsets are steady, stored tempo follows the median onset gap, folded into 40–220 BPM, if the tempo tracker locked to half or quarter speed. Section BPMs must then agree (half/double folded) or Meridian stores no waveform BPM.  
+- One explosive hop on a 4s or 12s window is a sting: Kinetic follows the body, and the window can be re-tasted if the three sections disagree.
 - Uneven, punchy loudness feels more Kinetic than flat, even loudness. One explosive hop is texture, not the song’s Kinetic pin.  
 - Blend leans toward windows that are both tonal and onset-solid (a flashy sting can’t become the whole song).  
 - Vocal / instrumental is a **conservative hint**. Unsure stays blank.
 
 ### 5. Save the result
 
-It stores the map position, a confidence note (“how sure are we” — multi-window listens say so), shape/timbre/steer leftovers when known, section-disagreement JSON and BPM confidence when the listen produced them, and a few other clues (brightness, flux, steady rhythm) for later tidy-ups — **without** listening again.
+It stores the map position, a confidence note (“how sure are we” — multi-window listens say so), shape/timbre/steer leftovers when known, section-disagreement JSON and BPM confidence when the listen produced them, and a few other clues (brightness, flux, steady rhythm) for later tidy-ups — **without** listening again. A later successful waveform listen replaces shape, section arc, and BPM confidence even when the new listen has none of those.
 
 **Rescan / mtime refresh:** when Meridian clears the “analyzed” flag so a track will be listened to again, it still **keeps the existing PCM mood coords** if leftover brightness/flux clues remain — so Rescan does not flash stars back to genre seeds until a new successful decode lands. Section blend weights are deterministic (no random jitter on merge).
 
@@ -116,5 +117,5 @@ If you **pinned** a star, that pin stays. Analyze will not drag it.
 | `meridian/android_session.py` | Android session, jobs, queue |
 | `meridian/features.py` | Tags, section decode, adaptive re-taste, glue |
 | `meridian/acoustic.py` | Measuring one snippet buffer |
-| `meridian/calibration.py` | Synthetic listen set + repeatability / neighbor / BPM checks |
+| `meridian/calibration.py` | Synthetic listen set + repeatability / neighbor / BPM presence and pulse-honesty checks |
 | `meridian/library.py` | Saving moods and tidy-ups |

@@ -55,7 +55,7 @@ It does **not** mean “ignore everything and max out the waveform.”
 
 ### 4. Tiny tempo tweak
 
-BPM can give Kinetic a small push — but only when the pulse sounds clear enough **and** the section tempos agree (half/double folded). Thin or disagreeing evidence stores no waveform BPM.  
+BPM can give Kinetic a small push — but only when the pulse sounds clear enough **and** the section tempos agree (half/double folded). When onsets are steady, a half- or quarter-speed lock is replaced by the folded onset pulse before that agreement check. Thin or disagreeing evidence stores no waveform BPM.  
 If the tag tempo and the heard tempo disagree, Meridian picks carefully (steady rhythm → heard tempo can win the nudge; otherwise the tag stays in charge). Half/double of the tag keeps the tag.  
 On the “stay near the sticker” path, tempo still can’t kick the star outside that soft neighborhood.
 
