@@ -1380,7 +1380,12 @@ def _window_unrepresentative(pcm: np.ndarray, profile: object) -> bool:
     raw = float(np.sqrt(np.mean(np.square(np.asarray(pcm, dtype=np.float32)))) + 1e-12)
     if raw < 0.012:
         return True
-    est = energy_stats(np.asarray(pcm, dtype=np.float32))
+    from meridian.acoustic import normalize_analysis_loudness
+
+    # Same loudness basis as build_profile. A raw 12 s sting stays under the
+    # short-hop gap even when the normalized window is a lone spike.
+    pcm_n, _raw_rms = normalize_analysis_loudness(np.asarray(pcm, dtype=np.float32))
+    est = energy_stats(pcm_n)
     if float(est.get("peak_gap", 0.0)) > 0.32 and float(getattr(profile, "onset_rate", 0.0) or 0.0) < 1.4:
         return True
     from meridian.acoustic import lone_spike

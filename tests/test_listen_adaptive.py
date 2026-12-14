@@ -167,6 +167,20 @@ def test_single_sting_does_not_own_kinetic() -> None:
     assert ps.energy < 0.62
     assert ps.energy < pb.energy + 0.12
 
+    # Listen windows are 12 s. The same spike must still trip the gate there.
+    n12 = sr * 12
+    t12 = np.arange(n12, dtype=np.float32) / sr
+    body12 = (0.12 * np.sin(2 * np.pi * 180 * t12)).astype(np.float32)
+    sting12 = body12.copy()
+    sting12[n12 // 2 : n12 // 2 + sr // 20] = 0.95
+    sting12_n, _raw12 = normalize_analysis_loudness(sting12)
+    est12 = energy_stats(sting12_n)
+    assert lone_spike(est12)
+    assert _window_unrepresentative(sting12, build_profile(sting12))
+    pb12 = build_profile(body12)
+    ps12 = build_profile(sting12)
+    assert ps12.energy < pb12.energy + 0.12
+
 
 def test_adaptive_cancel_does_not_return_a_merged_listen() -> None:
     clear_decode_abort()
@@ -218,6 +232,7 @@ def test_later_pcm_listen_clears_section_arc(tmp_path: Path) -> None:
         confidence=0.7,
         low_trust=False,
         confidence_note="pcm",
+        shape_note="build",
         section_arc='{"old":1}',
         bpm_confidence=0.8,
     )
@@ -229,13 +244,15 @@ def test_later_pcm_listen_clears_section_arc(tmp_path: Path) -> None:
         confidence=0.6,
         low_trust=False,
         confidence_note="pcm2",
+        shape_note=None,
         section_arc=None,
         bpm_confidence=None,
     )
     row = lib.conn.execute(
-        "SELECT section_arc, bpm_confidence FROM tracks WHERE id = ?",
+        "SELECT shape_note, section_arc, bpm_confidence FROM tracks WHERE id = ?",
         (track_id,),
     ).fetchone()
+    assert row["shape_note"] is None
     assert row["section_arc"] is None
     assert row["bpm_confidence"] is None
     lib.close()

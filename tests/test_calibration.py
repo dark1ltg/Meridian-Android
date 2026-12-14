@@ -33,3 +33,5 @@ def test_listen_calibration_metrics() -> None:
     # False BPM on drones/pads is worse than missing a click-track tempo.
     assert report["bpm_false"] <= 2
     assert report["bpm_miss"] == 0
+    # A present BPM still fails honesty when it is a half or quarter of the pulse.
+    assert report["bpm_off"] == 0

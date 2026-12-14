@@ -409,7 +409,7 @@ class Library:
                         onset_consistency = ?,
                         acoustic_flux = ?,
                         brightness = ?,
-                        shape_note = COALESCE(?, shape_note),
+                        shape_note = ?,
                         timbre_flag = ?,
                         timbre_source = ?,
                         steer_weight = ?,

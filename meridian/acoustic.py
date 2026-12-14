@@ -520,9 +520,10 @@ def lone_spike(est: dict[str, float]) -> bool:
     """True when one short burst stands above an otherwise steady body.
 
     Repeated hits can also raise the long peak_gap. Those stay Kinetic.
-    A lone sting lights only a few 25 ms hops.
+    A lone sting lights only a few 25 ms hops. The gap shrinks on a 12 s
+    window, so the gate sits just under that sting and above steady pulses.
     """
-    return float(est.get("spike_gap", 0.0)) >= 0.12 and float(est.get("spike_hot", 1.0)) <= 0.03
+    return float(est.get("spike_gap", 0.0)) >= 0.08 and float(est.get("spike_hot", 1.0)) <= 0.03
 
 
 
@@ -534,6 +535,52 @@ def _empty_onset_stats() -> dict[str, float]:
         "consistency": 0.5,
         "density": 0.0,
     }
+
+
+def _fold_bpm_to_range(bpm: float) -> float | None:
+    x = float(bpm)
+    if not np.isfinite(x) or x <= 0.0:
+        return None
+    while x > 220.0:
+        x /= 2.0
+    while x < 40.0:
+        x *= 2.0
+    if x < 40.0 or x > 220.0:
+        return None
+    return float(x)
+
+
+def _onset_interval_bpm(onset_times: list[float]) -> float | None:
+    """Pulse from the median onset gap, folded into the stored BPM range."""
+    if len(onset_times) < 3:
+        return None
+    intervals = np.diff(np.asarray(onset_times, dtype=np.float64))
+    intervals = intervals[intervals > 1e-4]
+    if intervals.size < 2:
+        return None
+    median = float(np.median(intervals))
+    if median <= 1e-4:
+        return None
+    return _fold_bpm_to_range(60.0 / median)
+
+
+def _prefer_onset_pulse(
+    bpm: float | None, onset_times: list[float], consistency: float
+) -> float | None:
+    """Keep aubio's tempo unless steady onsets show it locked to a half or quarter."""
+    if bpm is None:
+        return None
+    pulse = _onset_interval_bpm(onset_times)
+    if pulse is None or float(consistency) < 0.70:
+        return float(bpm)
+    det = float(bpm)
+    if abs(det - pulse) <= 10.0:
+        return pulse
+    if abs(det * 2.0 - pulse) <= 10.0 or abs(det - pulse * 2.0) <= 10.0:
+        return pulse
+    if abs(det * 4.0 - pulse) <= 12.0 or abs(pulse * 4.0 - det) <= 12.0:
+        return pulse
+    return det
 
 
 def _onset_stats_from_times(
@@ -601,7 +648,8 @@ def _onset_stats_android_jni(
     times = [float(t) for t in arr[6 : 6 + n_onsets]] if arr.size > 6 else []
     duration_s = max(pcm.size / float(samplerate), 1e-3)
     if times:
-        return _onset_stats_from_times(times, duration_s, bpm)
+        bpm, stats = _onset_stats_from_times(times, duration_s, bpm)
+        return _prefer_onset_pulse(bpm, times, float(stats["consistency"])), stats
     return bpm if bpm and bpm >= 40 else None, {
         "kinetic": float(np.clip(arr[2], 0.05, 0.95)),
         "rate": float(arr[3]),
@@ -678,6 +726,7 @@ def onset_stats(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> tuple[float | 
         bpm_out = None
     else:
         bpm_out = bpm
+    bpm_out = _prefer_onset_pulse(bpm_out, onset_times, consistency)
 
     return bpm_out, {
         "kinetic": kinetic,

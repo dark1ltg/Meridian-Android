@@ -25,6 +25,8 @@ class Archetype:
     kinetic_lo: float
     kinetic_hi: float
     expect_bpm: bool
+    # Folded pulse the onset gaps actually play. None when no BPM should be stored.
+    pulse_bpm: float | None = None
 
 
 def _tone(hz: float, seconds: float, amp: float = 0.35) -> np.ndarray:
@@ -108,14 +110,14 @@ CALIBRATION_SET: tuple[Archetype, ...] = (
     Archetype("dark_orchestral", "classical", 0.08, 0.52, 0.05, 0.45, False),
     Archetype("bright_melody", "electronic", 0.52, 0.97, 0.05, 0.55, False),
     Archetype("bright_noise_industrial", "metal", 0.08, 0.62, 0.20, 0.85, False),
-    Archetype("kinetic_pulse", "electronic", 0.20, 0.80, 0.35, 0.97, True),
+    Archetype("kinetic_pulse", "electronic", 0.20, 0.80, 0.35, 0.97, True, 120.0),
     Archetype("still_pad", "acoustic", 0.20, 0.70, 0.05, 0.42, False),
-    Archetype("hiphop_click", "hiphop", 0.10, 0.60, 0.30, 0.97, True),
+    Archetype("hiphop_click", "hiphop", 0.10, 0.60, 0.30, 0.97, True, 120.0),
     Archetype("acoustic_pluck", "acoustic", 0.25, 0.85, 0.15, 0.70, False),
     Archetype("live_room", "live", 0.25, 0.80, 0.05, 0.55, False),
     Archetype("experimental_irregular", "experimental", 0.10, 0.70, 0.15, 0.80, False),
     Archetype("soundtrack_swell", "soundtrack", 0.20, 0.80, 0.10, 0.70, False),
-    Archetype("metal_buzz", "metal", 0.05, 0.55, 0.30, 0.97, True),
+    Archetype("metal_buzz", "metal", 0.05, 0.55, 0.30, 0.97, True, 120.0),
 )
 
 
@@ -129,6 +131,7 @@ def run_calibration() -> dict[str, object]:
     band_ok = 0
     bpm_false = 0
     bpm_miss = 0
+    bpm_off = 0
     for item in CALIBRATION_SET:
         pcm = archetype_pcm(item.name)
         first = build_profile(pcm)
@@ -144,6 +147,9 @@ def run_calibration() -> dict[str, object]:
             bpm_false += 1
         if first.bpm is None and item.expect_bpm:
             bpm_miss += 1
+        if item.pulse_bpm is not None and first.bpm is not None:
+            if abs(float(first.bpm) - float(item.pulse_bpm)) > 10.0:
+                bpm_off += 1
         # Repeatability is checked in the loop below against ``second``.
         profiles[item.name + ":repeat"] = second
 
@@ -166,6 +172,7 @@ def run_calibration() -> dict[str, object]:
         "repeat_ok": repeat_ok,
         "bpm_false": bpm_false,
         "bpm_miss": bpm_miss,
+        "bpm_off": bpm_off,
         "still_gap": still_gap,
         "distant_gap": distant_gap,
         "neighbor_ok": neighbor_ok,
