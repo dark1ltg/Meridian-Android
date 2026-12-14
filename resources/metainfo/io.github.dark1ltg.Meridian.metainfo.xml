@@ -43,13 +43,15 @@
   </keywords>
   <content_rating type="oars-1.1" />
   <releases>
-    <release version="1.3.6" date="2026-12-06">
+    <release version="1.3.6" date="2026-12-13">
       <description>
         <p>
-          Current product version (Android APK versionCode 174 / versionName
+          Current product version (Android APK versionCode 175 / versionName
           1.3.6). Offline mood map with Kinetic/Still/Shadow/Glow labels that
-          move with pan/zoom, library setup under More, on-device Listen (native
-          PCM then MediaCodec then Media3 FFmpeg), context queue with Renew /
+          move with pan/zoom, library setup under More, on-device Listen
+          (intro/mid/late 12s tastes with adaptive re-taste when sections
+          disagree; Glow as character; native PCM then MediaCodec then Media3
+          FFmpeg), context queue with Renew /
           Play Context, dual-deck ~3s crossfade, play continues in other apps
           (pauses for calls and alarms; navigation prompts duck; play/skip
           during a call wait; Pause during a call does not restart on the line),

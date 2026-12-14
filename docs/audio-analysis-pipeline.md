@@ -63,7 +63,7 @@ If **aubio** is installed, it also hears tempo / beat-ish clues. Without aubio, 
 
 ### 4. What it measures in that snippet
 
-Still on each already-decoded buffer (no extra “go fetch more audio” beyond the section plan):
+On each already-decoded buffer (adaptive extra seeks happen only when sections disagree and a window looks unrepresentative):
 
 - Bright vs dark tone (loudness-normalized so hot masters don’t fake Kinetic)  
 - Bass-heavy vs treble-heavy (including a light sub-bass Shadow vote)  
@@ -74,7 +74,7 @@ Still on each already-decoded buffer (no extra “go fetch more audio” beyond 
 - Spoken non-musical frames dropped when real music remains  
 
 Then it squashes all of that into the two map directions: **Glow** and **Kinetic**.  
-Multi-window listens may also store a simple **shape** note (steady / build / drop / bookend / variable), a **steer weight**, and section-disagreement leftovers (intro→mid, mid→late, gradual vs abrupt, Glow vs Kinetic) for the queue — not new map axes.
+Multi-window listens may also store a simple **shape** note (steady / build / drop / bookend / variable), a **steer weight**, section-disagreement leftovers (intro→mid, mid→late, gradual vs abrupt, Glow vs Kinetic), and BPM confidence. Those leftovers are stored for later use — not new map axes. The queue currently steers with shape, timbre, and steer weight.
 
 Simple rules of thumb Meridian tries to follow:
 
@@ -87,7 +87,7 @@ Simple rules of thumb Meridian tries to follow:
 
 ### 5. Save the result
 
-It stores the map position, a confidence note (“how sure are we” — multi-window listens say so), shape/timbre/steer leftovers when known, and a few other clues (brightness, flux, steady rhythm) for later tidy-ups — **without** listening again.
+It stores the map position, a confidence note (“how sure are we” — multi-window listens say so), shape/timbre/steer leftovers when known, section-disagreement JSON and BPM confidence when the listen produced them, and a few other clues (brightness, flux, steady rhythm) for later tidy-ups — **without** listening again.
 
 **Rescan / mtime refresh:** when Meridian clears the “analyzed” flag so a track will be listened to again, it still **keeps the existing PCM mood coords** if leftover brightness/flux clues remain — so Rescan does not flash stars back to genre seeds until a new successful decode lands. Section blend weights are deterministic (no random jitter on merge).
 

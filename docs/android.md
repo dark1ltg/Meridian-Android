@@ -11,7 +11,7 @@ Product overview (features first): **[README](../README.md)** — includes devic
 | Area | What you get |
 |---|---|
 | **Mood map** | Nebula sky: Kinetic / Still / Shadow / Glow labels sit on the mood axes and move with pan/zoom. Pan empty space, drag the lens ring to aim, pinch inside to resize, pinch outside to dig in ~10× (once dug in, pinch the ring to resize; pinch or drag elsewhere to zoom and pan); tap a star (or its title) to play. Titles appear when zoomed and stagger when packed; hold a title ~1s (the phone ticks when you can drag), then drag to pin — or lift after the tick to pin in place. If a title was dropped, hold the star itself. Pan and lens grabs are not stolen by nearby stars. Smooth aiming on high-refresh phones (Titan 2 1440×1440; Galaxy Z Fold 6 cover and inner both tested — UI follows the active display with no fold-specific quirks). |
-| **Listen** | Library setup (Allow / Index / Folder / Scan / Listen) lives under More so the map stays clear. After Allow (or Scan / Add folder / Index), Meridian indexes, scans, then waveform-listens automatically — same intro/mid/late honesty as desktop **1.3.6**. Play / skip / the map stay live during Analyze. Progress is a compact **Listening N / total** chip with cancel. |
+| **Listen** | Library setup (Allow music access / Index all audio / Add folder / Scan / Listen) lives under More so the map stays clear. An empty map says “Open More to add music.” After Allow (or Scan / Add folder / Index), Meridian indexes, scans, then waveform-listens automatically — intro/mid/late 12s windows, with adaptive re-taste when sections disagree. Play / skip / the map stay live during Analyze. Progress is a compact **Listening N / total** chip with cancel. |
 | **Context queue** | **Renew queue** rebuilds from the listen matrix (not shuffle); **Play Context** syncs a stale queue to the lens without restarting the loaded track; modes Focus / Wander / Charge / Dim. Tap a row (title + artist) to play; hold for Why. Queue subtitle names where you aimed and the clock band. |
 | **Matrix** | Context tab: NOW / DEEP / FILL / SHELF on the night sky. The lens picks the neighborhood; boxes split importance (matters to you) from urgency (fits this moment). Each band card scrolls when it holds more tracks than fit. Empty cells say “Nothing parked yet” / “Nothing for this moment yet” (and the matching phrase for the other bands). Tap a row (title + artist) to play; hold for Why. |
 | **Playback** | ~3s dual-deck crossfade; play continues in other apps (pauses for calls, alarms, other media; navigation prompts duck); play/skip during a call wait until hang-up; Pause during a call does not restart audio on the line; Play after another music app still works; Next during a fade credits the outgoing song; pause+Recents keeps the session; Map / Queue mini-player and Now Playing / lockscreen / notification Previous–Next drive the queue; cold-start Play loads the restored current; device lock required to open the UI from media controls. |
@@ -20,7 +20,7 @@ Product overview (features first): **[README](../README.md)** — includes devic
 
 Native stack in the release APK: `libmeridian_aubio.so`, `libffmpegJNI.so`, `libmeridian_pcm.so`. UI type is Ubuntu Sans / Ubuntu Condensed (`resources/fonts/`, Ubuntu Font Licence 1.0).
 
-On-device **Listen** uses the same Python mood math as Linux **1.3.6**: three 12s intro/mid/late windows on long tracks (adaptive slide / extra slice only when sections disagree and a window looks unrepresentative), loudness-normalized cues, Glow as character rather than brightness-as-happiness, placement honesty (dialogue drop, pitch Glow, slope, sub-bass), section-agreed BPM, and shape/timbre/steer leftovers for the queue. PCM comes from **`libmeridian_pcm.so`** first, then **MediaCodec**, then the **Media3 FFmpeg decoder**. Rhythm uses **aubio**.
+On-device **Listen** shares Linux **1.3.6** intro/mid/late 12s windows, then this tree adds adaptive slide / extra slice only when sections disagree and a window looks unrepresentative. Loudness-normalized cues, Glow as character rather than brightness-as-happiness, placement honesty (dialogue drop, pitch Glow, slope, sub-bass), section-agreed BPM, shape `variable` when the arc is messy, and stored section-disagreement / BPM-confidence leftovers. Queue still steers with shape, timbre, and steer weight. PCM comes from **`libmeridian_pcm.so`** first, then **MediaCodec**, then the **Media3 FFmpeg decoder**. Rhythm uses **aubio**.
 
 ```bash
 # rebuild FFmpeg JNI after changing enabled decoders (needs NDK r26+)
@@ -32,7 +32,7 @@ Release CI builds `libffmpegJNI.so` via `android/scripts/build-media3-ffmpeg.sh`
 
 ## Install (release APK + source)
 
-Published builds are on **[Releases](https://github.com/dark1ltg/Meridian-Android/releases)**. Current: **[v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)** (**versionCode 174**, published **2026-12-06**).
+Published builds are on **[Releases](https://github.com/dark1ltg/Meridian-Android/releases)**. Current: **[v1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6)** (**versionCode 175**, published **2026-12-13**).
 
 | Asset | |
 |---|---|
@@ -83,7 +83,7 @@ Desktop shells out to host `ffmpeg` (`-ac 1 -ar 11025 -f f32le`). Android matche
 1. **`libmeridian_pcm.so`** (preferred) — FFmpeg avformat seek + swresample → mono float32 LE @ **11025 Hz** in one native pass; **one open per file** for intro/mid/late windows. Built by `android/scripts/build-media3-ffmpeg.sh` alongside Media3 JNI.
 2. **MediaCodec session reuse** — if native PCM is missing, open the codec once per file and seek windows (still full-rate → Kotlin resample).
 3. **Media3 FFmpeg decoder** — `FfmpegAudioDecoder` + `libffmpegJNI.so` when MediaCodec cannot open the file.
-4. **Dual Listen workers** on Android (`analyze_pending(workers=2)`); same 12s intro/mid/late windows as desktop, with the same adaptive re-taste when sections disagree. MediaStore **DURATION** is stored for `content://` tracks so Listen can plan windows instead of a blind ~28s pass.
+4. **Dual Listen workers** on Android (`analyze_pending(workers=2)`); same 12s intro/mid/late windows as Linux 1.3.6, plus adaptive re-taste on this tree when sections disagree. MediaStore **DURATION** is stored for `content://` tracks so Listen can plan windows instead of a blind ~28s pass.
 5. **aubio** — onset/tempo in `libmeridian_aubio.so` (aubio 0.4.9, GPL-3).
 
 ## Permissions

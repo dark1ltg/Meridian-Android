@@ -1,4 +1,4 @@
-Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) page (refreshed **2026-12-06**, **versionCode 174**).
+Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) page (refreshed **2026-12-13**, **versionCode 175**).
 
 ## Downloads
 
@@ -13,6 +13,14 @@ Meridian Android **1.3.6** — APK + source on this repo’s [Releases](https://
 sha256sum -c Meridian-1.3.6-arm64.apk.sha256
 adb install -r Meridian-1.3.6-arm64.apk
 ```
+
+## What’s new in versionCode 175
+
+- Listen keeps the three 12s intro / mid / late tastes; extra slide or short slice only when sections disagree and a window looks unrepresentative
+- Glow is musical character (harmony, bass, brightness), not a happy/sad guess
+- Kinetic follows the body of the listen; a lone spike is texture
+- Section disagreement leftovers, agreed BPM (half/double folded), conservative vocal/instrumental hint
+- Synthetic calibration set gates Listen repeatability, neighbor clustering, and false BPM
 
 ## What’s new in versionCode 174
 
@@ -102,22 +110,15 @@ adb install -r Meridian-1.3.6-arm64.apk
 - Pause then swipe Meridian from Recents keeps the player so you can resume
 - Seek/start position survive a call; long notification ducks stay quiet; app-switch no longer dips volume
 
-## Listen (this tree; next APK)
-
-- Calibration harness for Listen bands, neighbors, repeatability, BPM honesty
-- Adaptive intro/mid/late re-taste only when sections disagree
-- Glow treats brightness as character, not happiness; Kinetic ignores a lone spike
-- Section disagreement leftovers, agreed BPM, conservative vocal/instrumental hint
-
 ## Product (stable across 1.3.6)
 
-Mood map with Kinetic/Still/Shadow/Glow labels in mood space (move with pan/zoom) · dig-in zoom up to ~10× · hold a zoomed-in title ~1s (tick) then drag or lift to pin · tap a row to play, hold for Why · on-device Listen (play stays live) · library setup under More · Renew / Play Context · NOW/DEEP/FILL/SHELF matrix · ~3s crossfade · play continues in other apps · Now Playing / lockscreen skip · SAF + MediaStore import (artist/album, 50k cap) · Focus/Wander/Charge/Dim · honest “why”
+Mood map with Kinetic/Still/Shadow/Glow labels in mood space (move with pan/zoom) · dig-in zoom up to ~10× · hold a zoomed-in title ~1s (tick) then drag or lift to pin · tap a row to play, hold for Why · on-device Listen (intro/mid/late, adaptive when sections disagree; play stays live) · library setup under More · Renew / Play Context · NOW/DEEP/FILL/SHELF matrix · ~3s crossfade · play continues in other apps · Now Playing / lockscreen skip · SAF + MediaStore import (artist/album, 50k cap) · Focus/Wander/Charge/Dim · honest “why”
 
 Full feature overview: [README](https://github.com/dark1ltg/Meridian-Android#highlights) · history: [CHANGELOG](https://github.com/dark1ltg/Meridian-Android/blob/main/CHANGELOG.md)
 
 ## Notes
 
-- Minimum **Android 8.0 (API 26)**; **versionCode 174** / versionName 1.3.6
+- Minimum **Android 8.0 (API 26)**; **versionCode 175** / versionName 1.3.6
 - arm64-v8a only (tested on Titan 2 and Galaxy Z Fold 6 cover + inner; other modern arm64 phones)
 - Fold 6: cover and inner displays — app follows the active screen space; no fold-specific quirks
 - Signed with the public sideload key in `android/keystore/` (cert SHA-256 `4af7989ae094e7a5baa426613cdfa67cff09a6082fa18f4997144647b50c28e9`)

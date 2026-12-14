@@ -5,16 +5,16 @@ All notable Meridian releases are listed here.
 - **Android APK:** [dark1ltg/Meridian-Android/releases](https://github.com/dark1ltg/Meridian-Android/releases)
 - **Linux AppImage:** [dark1ltg/Meridian/releases](https://github.com/dark1ltg/Meridian/releases)
 
-## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-06
+## [1.3.6](https://github.com/dark1ltg/Meridian-Android/releases/tag/v1.3.6) — Android APK + source, 2026-12-13
 
-Published on this repo’s Releases page (**versionCode 174** / versionName 1.3.6). Feature overview: [README](README.md).
+Published on this repo’s Releases page (**versionCode 175** / versionName 1.3.6). Feature overview: [README](README.md).
 
 - **`Meridian-1.3.6-arm64.apk`** (~36.2 MB; SHA-256 `c9a9db9bb08e8de7c8bad60b1ffeb6419d106d9f53c7177b7330c81a9aec08ca`) — Android 8.0+ / arm64 (aubio + Media3 FFmpeg JNI + meridian_pcm)
 - **`Meridian-1.3.6-src.tar.gz`** (~5.5 MB; SHA-256 `3ed897a864ed7036232f4dd6564f6449ef42b9208a3ca9a0ef2b9f93b465fbe0`) — full tree at the release commit
 
 Tested on Unihertz Titan 2 (1440×1440, Dimensity 7300) and Samsung Galaxy Z Fold 6 (cover and inner — UI follows the active screen, no fold quirks); arm64 Android 8.0+ elsewhere.
 
-### Listen (this tree; next APK)
+### versionCode 175
 - **Calibration**: synthetic listen set gates repeatability, neighbor clustering, Glow/Kinetic bands, and false BPM
 - **Listen**: keep 12s intro/mid/late; extra slide/slice only when sections disagree and a window looks quiet, stingy, or transitional
 - **Glow**: brightness still feeds Glow; harmony, bass, and noise/tension keep bright-but-harsh material from reading as open character

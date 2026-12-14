@@ -66,7 +66,7 @@ Title/artist mood words that clearly fight a **steady** listen are undone; **gen
 Meridian stores a confidence note (tag? path? listen? conflict?).  
 Low confidence means “take this with a grain of salt” in the UI — it doesn’t invent a third map axis.  
 Focus / NOW ranking gives a **light** lift to higher-confidence listens over dim scrapes at similar distance — not enough to bury a clearly closer neighbor.  
-Full multi-window listens **steer** the queue more; seed-only / intro-only listens stay out of NOW unless the neighborhood has nothing better (pins and loved tracks still qualify). Shape/timbre leftovers gently bias Dim / Charge / Focus — still the same two map axes.
+Full multi-window listens **steer** the queue more; seed-only / intro-only listens stay out of NOW unless the neighborhood has nothing better (pins and loved tracks still qualify). Shape/timbre leftovers gently bias Dim / Charge / Focus — still the same two map axes. Section disagreement and BPM confidence are stored with the listen; they are not extra map axes.
 
 ### 6. Save (pins stay put)
 
@@ -96,7 +96,7 @@ Rough / partial listens (seed-only, intro-only, end-only) can get nudged toward 
 
 | From the short listen | What placement does with it |
 |---|---|
-| “Sounds bright / dark” | Pushes Glow |
+| “Sounds open / dark” (harmony, bass, brightness) | Pushes Glow — character, not happy/sad |
 | “Sounds calm / punchy” | Pushes Kinetic |
 | “Listen was steady” | Allowed to move the star more |
 | “Listen was shaky / intro≠drop” | Keep the sticker closer; don’t over-trust the waveform |
@@ -107,7 +107,7 @@ Rough / partial listens (seed-only, intro-only, end-only) can get nudged toward 
 ## What placement is not
 
 - Not “always matches your personal taste.” Feel is human and subjective.  
-- Not a full-song deep dive (only that short listen).  
+- Not a full-song deep dive (the three 12s tastes, plus at most a short extra slice when they disagree).  
 - Not the lens chasing whatever is playing — you (or search) move the lens.  
 - Not permission for bad tags to be ignored forever, or for noisy audio to rewrite the whole sky.
 
