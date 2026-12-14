@@ -218,6 +218,8 @@ def _analyze_one_track(library: Library, track_id: int) -> None:
                     timbre_flag=result.timbre_flag,
                     timbre_source=result.timbre_source,
                     steer_weight=result.steer_weight,
+                    section_arc=result.section_arc,
+                    bpm_confidence=result.bpm_confidence,
                     from_pcm=False,
                 )
             else:
@@ -238,6 +240,8 @@ def _analyze_one_track(library: Library, track_id: int) -> None:
                 timbre_flag=result.timbre_flag,
                 timbre_source=result.timbre_source,
                 steer_weight=result.steer_weight,
+                section_arc=result.section_arc,
+                bpm_confidence=result.bpm_confidence,
             )
     except Exception:
         library.mark_analyze_failed(track_id)

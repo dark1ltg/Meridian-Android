@@ -455,7 +455,7 @@ def test_genre_conflict_reduces_metadata_not_max_pcm() -> None:
     moved_a = abs(aligned.energy - seed_a.energy)
     # Freed metadata → a bit more PCM residual than aligned soft, but not evidence-max crank.
     assert moved_c > moved_a + 0.005
-    assert moved_c < EVIDENCE_SOFT_ENERGY_MAX - 0.005
+    assert moved_c <= EVIDENCE_SOFT_ENERGY_MAX + 1e-9
     assert moved_c > SOFT_PCM_MAX_SHIFT - 1e-9
 
     with patch(

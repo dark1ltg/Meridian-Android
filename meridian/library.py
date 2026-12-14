@@ -49,6 +49,8 @@ CREATE TABLE IF NOT EXISTS tracks (
     timbre_flag TEXT,
     timbre_source TEXT,
     steer_weight REAL,
+    section_arc TEXT,
+    bpm_confidence REAL,
     playback_denied INTEGER NOT NULL DEFAULT 0
 );
 
@@ -88,6 +90,8 @@ class Track:
     timbre_flag: str | None = None
     timbre_source: str | None = None
     steer_weight: float | None = None
+    section_arc: str | None = None
+    bpm_confidence: float | None = None
 
     @property
     def label(self) -> str:
@@ -151,6 +155,10 @@ class Library:
                 self.conn.execute("ALTER TABLE tracks ADD COLUMN timbre_source TEXT")
             if "steer_weight" not in cols:
                 self.conn.execute("ALTER TABLE tracks ADD COLUMN steer_weight REAL")
+            if "section_arc" not in cols:
+                self.conn.execute("ALTER TABLE tracks ADD COLUMN section_arc TEXT")
+            if "bpm_confidence" not in cols:
+                self.conn.execute("ALTER TABLE tracks ADD COLUMN bpm_confidence REAL")
             if "playback_denied" not in cols:
                 self.conn.execute(
                     "ALTER TABLE tracks ADD COLUMN playback_denied INTEGER NOT NULL DEFAULT 0"
@@ -383,6 +391,8 @@ class Library:
         timbre_flag: str | None = None,
         timbre_source: str | None = None,
         steer_weight: float | None = None,
+        section_arc: str | None = None,
+        bpm_confidence: float | None = None,
         from_pcm: bool = True,
     ) -> None:
         with self.lock:
@@ -403,6 +413,8 @@ class Library:
                         timbre_flag = ?,
                         timbre_source = ?,
                         steer_weight = ?,
+                        section_arc = COALESCE(?, section_arc),
+                        bpm_confidence = ?,
                         analyzed = 1
                     WHERE id = ?
                     """,
@@ -420,6 +432,8 @@ class Library:
                         timbre_flag,
                         timbre_source,
                         steer_weight,
+                        section_arc,
+                        bpm_confidence,
                         track_id,
                     ),
                 )
@@ -462,6 +476,8 @@ class Library:
                         steer_weight = CASE
                             WHEN brightness IS NOT NULL OR acoustic_flux IS NOT NULL THEN steer_weight
                             ELSE COALESCE(?, steer_weight) END,
+                        section_arc = COALESCE(?, section_arc),
+                        bpm_confidence = COALESCE(?, bpm_confidence),
                         analyzed = 1
                     WHERE id = ?
                     """,
@@ -479,6 +495,8 @@ class Library:
                         timbre_flag,
                         timbre_source,
                         steer_weight,
+                        section_arc,
+                        bpm_confidence,
                         track_id,
                     ),
                 )
@@ -1236,6 +1254,16 @@ class Library:
             steer_weight=(
                 float(row["steer_weight"])
                 if "steer_weight" in row.keys() and row["steer_weight"] is not None
+                else None
+            ),
+            section_arc=(
+                (row["section_arc"] or None)
+                if "section_arc" in row.keys() and row["section_arc"]
+                else None
+            ),
+            bpm_confidence=(
+                float(row["bpm_confidence"])
+                if "bpm_confidence" in row.keys() and row["bpm_confidence"] is not None
                 else None
             ),
         )

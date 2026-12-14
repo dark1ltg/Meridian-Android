@@ -14,6 +14,15 @@ Published on this repo’s Releases page (**versionCode 174** / versionName 1.3.
 
 Tested on Unihertz Titan 2 (1440×1440, Dimensity 7300) and Samsung Galaxy Z Fold 6 (cover and inner — UI follows the active screen, no fold quirks); arm64 Android 8.0+ elsewhere.
 
+### Listen (this tree; next APK)
+- **Calibration**: synthetic listen set gates repeatability, neighbor clustering, Glow/Kinetic bands, and false BPM
+- **Listen**: keep 12s intro/mid/late; extra slide/slice only when sections disagree and a window looks quiet, stingy, or transitional
+- **Glow**: brightness still feeds Glow; harmony, bass, and noise/tension keep bright-but-harsh material from reading as open character
+- **Kinetic / shape**: body/median loudness over a lone spike; shape may be `variable` when the arc is messy
+- **Leftovers**: persist section disagreement (deltas, gradual/abrupt, Glow/Kinetic/both) and BPM confidence
+- **BPM**: section agreement + half/double fold; no waveform BPM when evidence is thin
+- **Timbre**: vocal/instrumental guess is stricter; unsure stays blank
+
 ### versionCode 174
 - **Docs / source**: map screenshot and release notes match mood-space axis labels and More-only library setup; published source tree refreshed to match
 

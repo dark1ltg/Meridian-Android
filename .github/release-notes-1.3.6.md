@@ -102,6 +102,13 @@ adb install -r Meridian-1.3.6-arm64.apk
 - Pause then swipe Meridian from Recents keeps the player so you can resume
 - Seek/start position survive a call; long notification ducks stay quiet; app-switch no longer dips volume
 
+## Listen (this tree; next APK)
+
+- Calibration harness for Listen bands, neighbors, repeatability, BPM honesty
+- Adaptive intro/mid/late re-taste only when sections disagree
+- Glow treats brightness as character, not happiness; Kinetic ignores a lone spike
+- Section disagreement leftovers, agreed BPM, conservative vocal/instrumental hint
+
 ## Product (stable across 1.3.6)
 
 Mood map with Kinetic/Still/Shadow/Glow labels in mood space (move with pan/zoom) · dig-in zoom up to ~10× · hold a zoomed-in title ~1s (tick) then drag or lift to pin · tap a row to play, hold for Why · on-device Listen (play stays live) · library setup under More · Renew / Play Context · NOW/DEEP/FILL/SHELF matrix · ~3s crossfade · play continues in other apps · Now Playing / lockscreen skip · SAF + MediaStore import (artist/album, 50k cap) · Focus/Wander/Charge/Dim · honest “why”

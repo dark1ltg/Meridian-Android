@@ -40,7 +40,7 @@ Depending on the file, Meridian uses different rules:
 
 **Well-tagged song with a real BPM**  
 Stay near the sticker. Only allow a **small** nudge from the listen.  
-If the listen is clear, steady, and *obviously* elsewhere, allow a **bigger** nudge on Glow (brightness). Kinetic stays a **fine-tune** when tags are good and the rhythm evidence is truly solid (not mid-shaky) — pace often matches genre/BPM already. Tag↔path genre conflict can open that Kinetic room further and must not claw it back.
+If the listen is clear, steady, and *obviously* elsewhere, allow a **bigger** nudge on Glow (character: harmony, bass, brightness — not a happy/sad score). Kinetic stays a **fine-tune** when tags are good and the rhythm evidence is truly solid (not mid-shaky) — pace often matches genre/BPM already. Tag↔path genre conflict can open that Kinetic room further and must not claw it back.
 
 **Genre known, but BPM missing / weak / conflicting / container-only**  
 Mix sticker and listen inside a slightly looser genre neighborhood. With steady onset evidence, Kinetic may pull harder from the waveform (aubio/PCM) than the soft-lock path allows.
@@ -55,8 +55,8 @@ It does **not** mean “ignore everything and max out the waveform.”
 
 ### 4. Tiny tempo tweak
 
-BPM can give Kinetic a small push — but only when the pulse sounds clear enough.  
-If the tag tempo and the heard tempo disagree, Meridian picks carefully (steady rhythm → heard tempo can win the nudge; otherwise the tag stays in charge).  
+BPM can give Kinetic a small push — but only when the pulse sounds clear enough **and** the section tempos agree (half/double folded). Thin or disagreeing evidence stores no waveform BPM.  
+If the tag tempo and the heard tempo disagree, Meridian picks carefully (steady rhythm → heard tempo can win the nudge; otherwise the tag stays in charge). Half/double of the tag keeps the tag.  
 On the “stay near the sticker” path, tempo still can’t kick the star outside that soft neighborhood.
 
 Title/artist mood words that clearly fight a **steady** listen are undone; **genre / folder seed stays**.

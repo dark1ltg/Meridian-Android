@@ -38,8 +38,14 @@ class AcousticProfile:
     # Timbre leftovers (persisted upstream; not a map axis).
     tonal: float = 0.5
     timbre_source: str | None = None
-    # Multi-section shape note set by features merge (steady|build|drop|bookend).
+    # Multi-section shape note set by features merge (steady|build|drop|bookend|variable).
     shape_note: str | None = None
+    # Harmonicity leftover (not a map axis); Glow uses this more than raw brightness.
+    harmonicity: float = 0.5
+    # Compact JSON of intro/mid/late disagreement leftovers (features merge).
+    section_arc: str | None = None
+    # 0..1 BPM reliability after section agreement; None when no BPM claimed.
+    bpm_confidence: float | None = None
     # Placement-honesty leftovers (not drawn axes).
     # Higher = clearer/flatter spectrum; lower = muffled steep falloff.
     spectral_slope: float = 0.5
@@ -86,25 +92,30 @@ def infer_timbre_source(
     zcr: float,
     tonal: float,
 ) -> str | None:
-    """Honest vocal/instrumental guess from spectrum — None when unsure."""
+    """Conservative vocal/instrumental guess from spectrum — None when unsure."""
     mid = float(bands.get("mid", 0.2)) + float(bands.get("high_mid", 0.2))
     bass = float(bands.get("bass", 0.2)) + float(bands.get("low_mid", 0.2))
     high = float(bands.get("high", 0.2))
     flat = float(flatness)
-    # Noise-like / FX: never claim vocal.
+    # Noise-like / FX: never claim vocal; instrumental only when clearly noise.
     if flat > 0.55 or tonal < 0.40:
-        return "instrumental" if flat > 0.60 or tonal < 0.35 else None
-    # Vocal-ish: midband presence, moderate ZCR, not bass-dominated pad.
+        return "instrumental" if flat > 0.68 or tonal < 0.30 else None
+    # Vocal-ish: tight midband + moderate ZCR. Distorted guitar / synths stay None.
     if (
-        tonal >= 0.55
-        and mid >= 0.36
-        and mid >= bass * 0.80
-        and flat < 0.42
-        and 0.04 <= float(zcr) <= 0.28
+        tonal >= 0.68
+        and mid >= 0.44
+        and mid >= bass * 1.08
+        and flat < 0.32
+        and 0.08 <= float(zcr) <= 0.22
     ):
         return "vocal"
-    # Clear instrumental / harmonic body.
-    if tonal >= 0.58 and flat < 0.40 and (bass >= 0.32 or high >= 0.22 or mid >= 0.30):
+    # Clear instrumental / harmonic body, and not in the vocal-ish mid pocket.
+    if (
+        tonal >= 0.62
+        and flat < 0.36
+        and (bass >= 0.36 or high >= 0.26)
+        and not (mid >= 0.40 and bass < 0.30)
+    ):
         return "instrumental"
     return None
 
@@ -464,10 +475,14 @@ def energy_stats(pcm: np.ndarray) -> dict[str, float]:
         )
     mean_n = float(np.clip(np.log10(mean * 40 + 1e-6) / 1.6 + 0.55, 0.04, 0.96))
     peak_n = float(np.clip(np.log10(peak * 40 + 1e-6) / 1.6 + 0.55, 0.04, 0.96))
+    median = float(np.median(arr))
+    median_n = float(np.clip(np.log10(median * 40 + 1e-6) / 1.6 + 0.55, 0.04, 0.96))
     return {
         "mean": mean_n,
         "std": float(np.clip(std / (mean + 1e-6), 0.0, 1.5)),
         "peak": peak_n,
+        "median": median_n,
+        "peak_gap": float(np.clip(peak_n - median_n, 0.0, 1.0)),
         "range": float(np.clip(rng / (mean + 1e-6), 0.0, 2.0)),
         "trend": trend,
         "consistency": consistency,
@@ -713,6 +728,7 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
     slopes: list[float] = []
     zcrs_w: list[float] = []
     subs: list[float] = []
+    harms: list[float] = []
     frame_starts: list[int] = []
     keep_mask: list[bool] = []
     for start in local_analysis_windows(pcm_n.size, n):
@@ -734,6 +750,7 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
         slopes.append(slope)
         zcrs_w.append(zcr_w)
         subs.append(sub)
+        harms.append(harm)
         frame_starts.append(start)
         keep_mask.append(not dialogue)
 
@@ -747,6 +764,7 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
         slopes = [v for v, k in zip(slopes, keep_mask) if k]
         zcrs_w = [v for v, k in zip(zcrs_w, keep_mask) if k]
         subs = [v for v, k in zip(subs, keep_mask) if k]
+        harms = [v for v, k in zip(harms, keep_mask) if k]
         frame_starts = [v for v, k in zip(frame_starts, keep_mask) if k]
 
     agg, bands_m = aggregate_window_metrics(brights, basses, flats, band_list)
@@ -756,6 +774,7 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
     unstable = bool(agg["unstable"] > 0.5)
     slope_clarity = float(np.median(slopes)) if slopes else 0.5
     sub_bass = float(np.median(subs)) if subs else 0.0
+    harmonicity = float(np.median(harms)) if harms else 0.5
 
     flux = spectral_flux(pcm_n, samplerate)
     est = energy_stats(pcm_n)
@@ -810,19 +829,28 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
     else:
         bright_term = bright_v
 
-    # Sub-bass (<~80 Hz): one light Shadow vote — bright lead over heavy sub
-    # must not land fully Glow. No new axis.
+    # Sub-bass (<~80 Hz): Shadow vote — bright lead over heavy sub must not
+    # land fully Glow. Harmonic character also pulls Shadow when tense/noisy.
     sub_shadow = float(np.clip(sub_bass / 0.35, 0.0, 1.0))
+    harm_v = float(np.clip(harmonicity, 0.05, 0.95))
+    # Brightness still feeds Glow, but less when the window is noisy or
+    # harmonically tense (bright industrial ≠ open character).
+    bright_w = 0.26
+    tonal_w = 0.30
+    if noise_pull > 0.35 or harm_v < 0.42:
+        bright_w = 0.12
+        tonal_w = 0.34
 
     # band_glow already encodes bass/low-mid darkness — do not also use (1-bass).
     valence = float(
         np.clip(
-            0.40 * bright_term
-            + 0.28 * band_glow_v
-            + 0.24 * tonal
+            bright_w * bright_term
+            + 0.26 * band_glow_v
+            + tonal_w * tonal
+            + 0.10 * harm_v
             + 0.08 * float(np.clip(0.5 + 0.4 * (mid - warm), 0.05, 0.95))
-            - 0.06 * noise_pull * audibility
-            - 0.07 * sub_shadow * audibility,
+            - 0.12 * noise_pull * audibility
+            - 0.10 * sub_shadow * audibility,
             0.03,
             0.97,
         )
@@ -830,11 +858,17 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
 
     # Base Kinetic from rate-like cues — burstiness is texture, not a primary driver.
     # Keep ZCR light: high-frequency tones cross zero often without being more Kinetic.
+    flux_w = 0.28
+    onset_w = 0.40
+    if float(est.get("peak_gap", 0.0)) > 0.22:
+        # Isolated spike: flux/onset from one hit should not own Kinetic.
+        flux_w = 0.14
+        onset_w = 0.28
     kinetic_base = float(
         np.clip(
             0.12 * kinetic_zcr
-            + 0.40 * float(ostats["kinetic"])
-            + 0.28 * flux
+            + onset_w * float(ostats["kinetic"])
+            + flux_w * flux
             + 0.14 * float(np.clip(ostats["density"], 0.05, 0.95))
             + 0.06 * float(np.clip(est["std"], 0.0, 1.0)),
             0.05,
@@ -864,6 +898,14 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
     # irregular/dynamic loudness cues without pushing a steady loop toward Still.
     dyn_from_consistency = float(np.clip(1.0 - float(est["consistency"]), 0.0, 1.0))
     peak_n = float(np.clip(est["peak"], 0.05, 0.95))
+    median_n = float(np.clip(est.get("median", est["mean"]), 0.05, 0.95))
+    peak_gap = float(np.clip(est.get("peak_gap", 0.0), 0.0, 1.0))
+    # One explosive hop should not stand in for the body: Kinetic follows the
+    # median loudness, with only a clipped share of a lone peak.
+    body_n = median_n
+    if peak_gap > 0.22:
+        peak_n = median_n + 0.22 * (peak_n - median_n)
+        crest_n = float(np.clip(0.45 * crest_n + 0.55 * 0.35, 0.05, 0.95))
     rms_c = float(np.clip(est["consistency"], 0.0, 1.0))
     control = float(np.clip(onset_c_local * rms_c, 0.0, 1.0))
     loud_scale = 1.0 - 0.40 * control
@@ -871,7 +913,7 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
     energy = float(
         np.clip(
             0.60 * kinetic
-            + 0.10 * loud_scale * float(est["mean"])
+            + 0.10 * loud_scale * body_n
             + 0.08 * loud_scale * crest_n
             + 0.06 * dyn_scale * float(np.clip(est["range"] / 2.0, 0.0, 1.0))
             + 0.06 * float(np.clip(0.5 + 0.35 * est["trend"], 0.05, 0.95))
@@ -912,6 +954,7 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
         pcm_samples=int(pcm_n.size),
         tonal=tonal,
         timbre_source=timbre_source,
+        harmonicity=float(np.clip(harmonicity, 0.0, 1.0)),
         spectral_slope=float(np.clip(slope_clarity, 0.0, 1.0)),
         sub_bass=float(np.clip(sub_bass, 0.0, 1.0)),
         zcr=float(zcr),

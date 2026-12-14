@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -359,6 +360,8 @@ class MoodResult:
     timbre_flag: str | None = None  # "tonal" | "noisy"
     timbre_source: str | None = None  # "vocal" | "instrumental"
     steer_weight: float | None = None
+    section_arc: str | None = None
+    bpm_confidence: float | None = None
     pcm_ok: bool = False
     # Genre/path/keyword evidence usable when waveform decode finds nothing.
     seed_evidence: bool = False
@@ -1272,8 +1275,8 @@ def shape_note_from_roles(role_profiles: dict[str, object]) -> str | None:
         if mid_e > late_e + 0.12:
             return "drop"
 
-    # Clear disagreement without a clean archetype — still mark steady vs inventing.
-    return "steady"
+    # Clear disagreement without a clean archetype — variable, not a fake steady.
+    return "variable"
 
 
 def steer_weight_from_listen(
@@ -1308,6 +1311,131 @@ def steer_weight_from_listen(
     if pcm_fallback:
         steer = min(steer, 0.70)
     return float(steer)
+
+
+def section_disagreement(role_profiles: dict[str, object]) -> dict[str, object] | None:
+    """Intro/mid/late leftovers: deltas, max span, gradual vs abrupt, which axes."""
+    if not role_profiles or len(role_profiles) < 2:
+        return None
+
+    def _v(role: str) -> float:
+        return float(getattr(role_profiles[role], "valence", 0.5) or 0.5)
+
+    def _e(role: str) -> float:
+        return float(getattr(role_profiles[role], "energy", 0.5) or 0.5)
+
+    def _delta(a: str, b: str) -> float | None:
+        if a not in role_profiles or b not in role_profiles:
+            return None
+        return float(np.hypot(_v(a) - _v(b), _e(a) - _e(b)))
+
+    roles = [r for r in ("intro", "mid", "late") if r in role_profiles]
+    max_dev = 0.0
+    glow_span = 0.0
+    kin_span = 0.0
+    for i, ra in enumerate(roles):
+        for rb in roles[i + 1 :]:
+            max_dev = max(max_dev, float(np.hypot(_v(ra) - _v(rb), _e(ra) - _e(rb))))
+            glow_span = max(glow_span, abs(_v(ra) - _v(rb)))
+            kin_span = max(kin_span, abs(_e(ra) - _e(rb)))
+    intro_mid = _delta("intro", "mid")
+    mid_late = _delta("mid", "late")
+    step = max(d for d in (intro_mid, mid_late, max_dev) if d is not None)
+    if step >= 0.22:
+        change = "abrupt"
+    elif step >= 0.08:
+        change = "gradual"
+    else:
+        change = "none"
+    glow_hit = glow_span >= 0.10
+    kin_hit = kin_span >= 0.10
+    if glow_hit and kin_hit:
+        axes = "both"
+    elif glow_hit:
+        axes = "glow"
+    elif kin_hit:
+        axes = "kinetic"
+    else:
+        axes = "none"
+    return {
+        "intro_mid": None if intro_mid is None else round(intro_mid, 4),
+        "mid_late": None if mid_late is None else round(mid_late, 4),
+        "max_dev": round(float(max_dev), 4),
+        "change": change,
+        "axes": axes,
+    }
+
+
+def _sections_agree(role_profiles: dict[str, object]) -> bool:
+    info = section_disagreement(role_profiles)
+    if not info:
+        return True
+    return str(info.get("change")) == "none" and float(info.get("max_dev") or 0.0) < 0.10
+
+
+def _window_unrepresentative(pcm: np.ndarray, profile: object) -> bool:
+    """True when a 12s taste is quiet, a sting, or an internal transition."""
+    from meridian.acoustic import energy_stats
+
+    raw = float(np.sqrt(np.mean(np.square(np.asarray(pcm, dtype=np.float32)))) + 1e-12)
+    if raw < 0.012:
+        return True
+    est = energy_stats(np.asarray(pcm, dtype=np.float32))
+    if float(est.get("peak_gap", 0.0)) > 0.32 and float(getattr(profile, "onset_rate", 0.0) or 0.0) < 1.4:
+        return True
+    if bool(getattr(profile, "unstable", False)) or float(getattr(profile, "variation", 0.0) or 0.0) > 0.32:
+        return True
+    if float(getattr(profile, "tonal", 0.5) or 0.5) < 0.38 and float(getattr(profile, "flux", 0.0) or 0.0) > 0.55:
+        return True
+    return False
+
+
+def _octave_fold_bpm(bpm: float, ref: float) -> float:
+    cands = [float(bpm), float(bpm) * 2.0, float(bpm) / 2.0]
+    cands = [c for c in cands if 40.0 <= c <= 220.0]
+    if not cands:
+        return float(bpm)
+    return float(min(cands, key=lambda c: abs(c - float(ref))))
+
+
+def agree_section_bpm(profiles: list[object]) -> tuple[float | None, float | None]:
+    """Median BPM only when section estimates agree (half/double folded)."""
+    pairs = [
+        (float(p.bpm), float(getattr(p, "onset_consistency", 0.5) or 0.5))
+        for p in profiles
+        if getattr(p, "bpm", None) is not None
+    ]
+    if not pairs:
+        return None, None
+    if len(pairs) == 1:
+        bpm, cons = pairs[0]
+        if cons < 0.50:
+            return None, None
+        return bpm, float(np.clip(cons, 0.0, 1.0))
+    raw = [b for b, _c in pairs]
+    ref = float(np.median(raw))
+    folded = [_octave_fold_bpm(b, ref) for b in raw]
+    spread = float(max(folded) - min(folded))
+    mean_cons = float(np.mean([c for _b, c in pairs]))
+    if spread > 10.0 or mean_cons < 0.48:
+        return None, None
+    conf = float(np.clip(mean_cons * (1.0 - spread / 20.0), 0.0, 1.0))
+    return float(np.median(folded)), conf
+
+
+def _align_detected_to_tag(tag_bpm: float | None, detected_bpm: float | None) -> float | None:
+    """If waveform BPM is a half/double of the tag, keep the tag."""
+    if detected_bpm is None:
+        return None
+    if tag_bpm is None:
+        return detected_bpm
+    tag = float(tag_bpm)
+    det = float(detected_bpm)
+    if abs(tag - det) <= 18.0:
+        return det
+    if abs(tag * 2.0 - det) <= 8.0 or abs(tag / 2.0 - det) <= 8.0:
+        return tag
+    return det
 
 
 def _profile_stability(p) -> float:
@@ -1573,7 +1701,7 @@ def _merge_two_pcm_profiles(primary, secondary):
         flux = float(max(winner.flux, (1.0 - inj_e) * winner.flux + inj_e * loser.flux))
         trend = float((1.0 - inj_e) * winner.energy_trend + inj_e * loser.energy_trend)
         bands = _blend_band_energy([winner, loser], [1.0 - inj_v, inj_v])
-        bpm = winner.bpm if winner.bpm is not None else loser.bpm
+        bpm, bpm_conf = agree_section_bpm([winner, loser])
         onset_consistency = float(winner.onset_consistency)
         variation = float(
             max(winner.variation, (1.0 - inj_e) * winner.variation + inj_e * loser.variation)
@@ -1597,8 +1725,7 @@ def _merge_two_pcm_profiles(primary, secondary):
         flux = float(wp * primary.flux + ws * secondary.flux)
         trend = float(wp * primary.energy_trend + ws * secondary.energy_trend)
         bands = _blend_band_energy([primary, secondary], [wp, ws])
-        bpms = [b for b in (primary.bpm, secondary.bpm) if b is not None]
-        bpm = float(np.median(bpms)) if bpms else None
+        bpm, bpm_conf = agree_section_bpm([primary, secondary])
         onset_consistency = float(winner.onset_consistency)
         variation = float(wp * primary.variation + ws * secondary.variation)
         unstable = bool(primary.unstable or secondary.unstable)
@@ -1630,6 +1757,10 @@ def _merge_two_pcm_profiles(primary, secondary):
         tonal=float(np.clip(tonal, 0.05, 0.95)),
         timbre_source=timbre_source,
         shape_note=None,
+        harmonicity=float(
+            _avg_attr([primary, secondary], "harmonicity", 0.5, [0.5, 0.5])
+        ),
+        bpm_confidence=bpm_conf,
         spectral_slope=float(
             _avg_attr(slope_profiles, "spectral_slope", 0.5, slope_weights)
         ),
@@ -1669,8 +1800,7 @@ def _weighted_profile_blend(items: list[tuple[object, float]]):
 
     # Prefer BPM / onset cues from the heaviest (or stabler-on-tie) survivor.
     anchor = max(normed, key=lambda pw: (pw[1], _profile_stability(pw[0])))[0]
-    bpms = [float(p.bpm) for p, _w in normed if getattr(p, "bpm", None) is not None]
-    bpm = float(np.median(bpms)) if bpms else None
+    bpm, bpm_conf = agree_section_bpm([p for p, _w in normed])
     profiles = [p for p, _w in normed]
     weights = [w for _p, w in normed]
     bands = _blend_band_energy(profiles, weights)
@@ -1696,6 +1826,8 @@ def _weighted_profile_blend(items: list[tuple[object, float]]):
         tonal=float(np.clip(_avg_tonal(profiles, weights), 0.05, 0.95)),
         timbre_source=_pick_timbre_source(profiles, weights),
         shape_note=None,
+        harmonicity=float(_avg_attr(profiles, "harmonicity", 0.5, weights)),
+        bpm_confidence=bpm_conf,
         spectral_slope=float(_avg_attr(profiles, "spectral_slope", 0.5, weights)),
         sub_bass=float(_avg_attr(profiles, "sub_bass", 0.0, weights)),
         zcr=float(_avg_attr(profiles, "zcr", 0.0, weights)),
@@ -1705,8 +1837,11 @@ def _weighted_profile_blend(items: list[tuple[object, float]]):
 def _attach_shape(profile, role_profiles: dict[str, object]):
     """Stamp shape_note onto a merged profile from role-tagged windows."""
     note = shape_note_from_roles(role_profiles)
+    arc = section_disagreement(role_profiles)
     try:
         profile.shape_note = note
+        if arc is not None:
+            profile.section_arc = json.dumps(arc, separators=(",", ":"), sort_keys=True)
     except Exception:
         pass
     return profile
@@ -1953,6 +2088,60 @@ def _decode_pcm_with_fallback_inner(
 
         if _enough_section_evidence(plan, ok_roles):
             role_profiles = {role: build_profile(pcm) for role, pcm in role_pcm.items()}
+            # Adaptive re-taste: only when the three (or two) sections disagree
+            # *and* a window looks unrepresentative. Agreeing sections stay cheap.
+            if dur_s > 0.0 and not _sections_agree(role_profiles):
+                extra_budget = 3
+                starts = {role: float(start) for role, start in plan}
+                for role, start_s in plan:
+                    if extra_budget <= 0:
+                        break
+                    if role not in role_pcm:
+                        continue
+                    if not _window_unrepresentative(role_pcm[role], role_profiles[role]):
+                        continue
+                    replaced = False
+                    for delta in (3.0, -3.0, 6.0):
+                        if extra_budget <= 0:
+                            break
+                        new_start = _clamp_seek_s(float(start_s) + delta, dur_s, SECTION_WINDOW_S)
+                        if abs(new_start - float(start_s)) < 1.5:
+                            continue
+                        others = [
+                            starts[r]
+                            for r in starts
+                            if r != role
+                        ]
+                        if others and min(abs(new_start - s) for s in others) < SECTION_MIN_GAP_S:
+                            continue
+                        extra_budget -= 1
+                        pcm2 = _decode_pcm(
+                            path, start_s=new_start, duration_s=SECTION_WINDOW_S
+                        )
+                        if pcm2 is None or not _pcm_signal_ok(pcm2):
+                            continue
+                        prof2 = build_profile(pcm2)
+                        if not _window_unrepresentative(pcm2, prof2):
+                            role_pcm[role] = pcm2
+                            role_profiles[role] = prof2
+                            starts[role] = new_start
+                            replaced = True
+                            break
+                    if replaced or extra_budget <= 0:
+                        continue
+                    # One short extra slice next to the original window.
+                    extra_start = _clamp_seek_s(
+                        float(starts.get(role, start_s)) + 8.0, dur_s, 4.0
+                    )
+                    extra_budget -= 1
+                    pcm3 = _decode_pcm(path, start_s=extra_start, duration_s=4.0)
+                    if pcm3 is None or not _pcm_signal_ok(pcm3):
+                        continue
+                    prof3 = build_profile(pcm3)
+                    # Blend the extra taste into the role if it is the steadier body.
+                    if _profile_stability(prof3) > _profile_stability(role_profiles[role]):
+                        role_pcm[role] = pcm3
+                        role_profiles[role] = prof3
             # Prefer mid buffer for callers that still want a PCM handle.
             rep_role = (
                 "mid"
@@ -2243,9 +2432,12 @@ def analyze_audio(
     profile = None
     soft_shift = SOFT_PCM_MAX_SHIFT
 
-    pcm, pcm_fallback, merged_profile, edge_salvage = _decode_pcm_with_fallback(
-        path, duration_ms=duration_ms
-    )
+    decoded = _decode_pcm_with_fallback(path, duration_ms=duration_ms)
+    if len(decoded) == 3:
+        pcm, pcm_fallback, merged_profile = decoded
+        edge_salvage = None
+    else:
+        pcm, pcm_fallback, merged_profile, edge_salvage = decoded
     multi_window = False
     if pcm is not None:
         pcm_ok = True
@@ -2460,7 +2652,20 @@ def analyze_audio(
             valence = float(np.clip(0.15 * seed_v + 0.85 * valence_pcm, 0.03, 0.97))
             energy = float(np.clip(0.12 * seed_e + 0.88 * energy_pcm, 0.03, 0.97))
 
+    detected_bpm = _align_detected_to_tag(tag_bpm, detected_bpm)
     # Prefer a real tag BPM for storage; energy nudge may use detected when rhythm is steady.
+    # If section agreement killed detected BPM, do not invent one from a single window.
+    section_bpm_conf = (
+        getattr(profile, "bpm_confidence", None) if profile is not None else None
+    )
+    if (
+        detected_bpm is not None
+        and profile is not None
+        and getattr(profile, "bpm", None) is None
+        and section_bpm_conf is None
+        and tag_bpm is None
+    ):
+        detected_bpm = None
     out_bpm = tag_bpm if tag_bpm is not None else detected_bpm
     onset_for_bpm = _finite_attr(profile, "onset_consistency", 0.5) if profile else 0.5
     variation_for_bpm = _finite_attr(profile, "variation", 0.0) if profile else 0.0
@@ -2605,6 +2810,16 @@ def analyze_audio(
         timbre_flag=timbre_flag,
         timbre_source=timbre_source,
         steer_weight=float(steer),
+        section_arc=(
+            str(getattr(profile, "section_arc", None) or "") or None
+            if profile and pcm_ok and (multi_window or edge_salvage == "ends")
+            else None
+        ),
+        bpm_confidence=(
+            float(section_bpm_conf)
+            if section_bpm_conf is not None and np.isfinite(float(section_bpm_conf))
+            else None
+        ),
         pcm_ok=bool(pcm_ok),
         seed_evidence=seed_evidence,
     )

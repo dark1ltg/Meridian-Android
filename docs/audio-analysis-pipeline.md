@@ -11,7 +11,8 @@ Meridian does **not** listen to the whole song every time.
 
 On long enough tracks it takes **three 12-second tastes** — **intro**, **mid**, and **late** (about **36 seconds** total).  
 Those tastes are blended with a **mid-heavy** mix (roughly 20% intro / 50% mid / 30% late), not a blind average.  
-If the intro head is near-silent (game cues, long pads), windows **shift onto the first audible stretch** so Meridian isn’t tasting only hush.
+If the intro head is near-silent (game cues, long pads), windows **shift onto the first audible stretch** so Meridian isn’t tasting only hush.  
+If the three tastes **already agree**, Listen stops there. If they disagree **and** a window looks quiet, like a sting, or like an internal transition, Meridian may slide that window a few seconds or take one short extra slice — not a 60–90 second full-song listen.
 
 Shorter tracks get **one or two** windows only — Meridian will not triple-sample the same few seconds of audio.
 
@@ -73,15 +74,16 @@ Still on each already-decoded buffer (no extra “go fetch more audio” beyond 
 - Spoken non-musical frames dropped when real music remains  
 
 Then it squashes all of that into the two map directions: **Glow** and **Kinetic**.  
-Multi-window listens may also store a simple **shape** note (steady / build / drop / bookend) and a **steer weight** for the queue — not new map axes.
+Multi-window listens may also store a simple **shape** note (steady / build / drop / bookend / variable), a **steer weight**, and section-disagreement leftovers (intro→mid, mid→late, gradual vs abrupt, Glow vs Kinetic) for the queue — not new map axes.
 
 Simple rules of thumb Meridian tries to follow:
 
 - Quiet hiss should **not** look bright and happy.  
-- Brightness belongs on Glow, not “fake energy.” Clear harmonic tone may set Glow from pitch height; muffled listens stay nearer the sticker.  
-- Weird / jumpy timing is a **texture**, not automatic “this is energetic.” Muddy pulse skips the BPM→Kinetic step.  
-- Uneven, punchy loudness feels more Kinetic than flat, even loudness.  
-- Blend leans toward windows that are both tonal and onset-solid (a flashy sting can’t become the whole song).
+- Brightness belongs on Glow, not “fake energy,” and Glow is **character**, not “happy.” Harmonic tone and bass/sub-bass weight Glow more than raw brightness when the window is noisy or tense. Clear harmonic tone may set Glow from pitch height; muffled listens stay nearer the sticker.  
+- Weird / jumpy timing is a **texture**, not automatic “this is energetic.” Muddy pulse skips the BPM→Kinetic step. Section BPMs must agree (half/double folded) or Meridian stores no waveform BPM.  
+- Uneven, punchy loudness feels more Kinetic than flat, even loudness. One explosive hop is texture, not the song’s Kinetic pin.  
+- Blend leans toward windows that are both tonal and onset-solid (a flashy sting can’t become the whole song).  
+- Vocal / instrumental is a **conservative hint**. Unsure stays blank.
 
 ### 5. Save the result
 
@@ -112,6 +114,7 @@ If you **pinned** a star, that pin stays. Analyze will not drag it.
 | `meridian/scanner.py` | Desktop import / analyze workers |
 | `meridian/scan_core.py` | Shared scan + `analyze_pending` (Android uses this) |
 | `meridian/android_session.py` | Android session, jobs, queue |
-| `meridian/features.py` | Tags, section decode, glue |
+| `meridian/features.py` | Tags, section decode, adaptive re-taste, glue |
 | `meridian/acoustic.py` | Measuring one snippet buffer |
+| `meridian/calibration.py` | Synthetic listen set + repeatability / neighbor / BPM checks |
 | `meridian/library.py` | Saving moods and tidy-ups |
