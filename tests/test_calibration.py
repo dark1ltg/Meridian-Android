@@ -22,6 +22,8 @@ def test_calibration_set_covers_listen_families() -> None:
 
 
 def test_listen_calibration_metrics() -> None:
+    import aubio  # noqa: F401 — BPM honesty is meaningless if the tempo pass cannot run
+
     report = run_calibration()
     assert report["n"] == len(CALIBRATION_SET)
     assert report["repeat_ok"] == report["n"]
@@ -30,3 +32,4 @@ def test_listen_calibration_metrics() -> None:
     assert report["neighbor_ok"]
     # False BPM on drones/pads is worse than missing a click-track tempo.
     assert report["bpm_false"] <= 2
+    assert report["bpm_miss"] == 0

@@ -66,10 +66,37 @@ def stamp_hashes(text: str, apk_sha: str | None, src_sha: str | None) -> str:
         )
         if apk_sha and is_apk:
             line = replace_non_cert_hex(line, apk_sha)
+        elif src_sha == "pending" and is_src:
+            line = mark_source_hash_pending(line)
         elif src_sha and is_src:
-            line = replace_non_cert_hex(line, src_sha)
+            line = stamp_source_hash(line, src_sha)
         out.append(line)
     return "".join(out)
+
+
+SRC_PENDING = "pending until Meridian-1.3.6-src.tar.gz.sha256 is published"
+
+
+def mark_source_hash_pending(line: str) -> str:
+    """Drop any embedded source digest before the tarball is hashed.
+
+    The archive cannot contain its own SHA-256. Leaving the previous
+    release digest in the corresponding source is the stale-hash bug.
+    """
+    if HEX64.search(line):
+        return HEX64.sub(
+            lambda m: m.group(0) if m.group(0) == CERT_SHA else SRC_PENDING,
+            line,
+        )
+    if SRC_PENDING in line:
+        return line
+    return line
+
+
+def stamp_source_hash(line: str, src_sha: str) -> str:
+    if SRC_PENDING in line:
+        return line.replace(SRC_PENDING, src_sha)
+    return replace_non_cert_hex(line, src_sha)
 
 
 def stamp_version(text: str, version_code: int, date: str) -> str:
@@ -216,6 +243,13 @@ def _self_test() -> None:
     assert "refreshed **2026-11-12**, **versionCode 159**" in out, out.splitlines()[0]
     assert apk in out and src in out
     assert CERT_SHA in out
+    pending = stamp_hashes(out, apk, "pending")
+    assert SRC_PENDING in pending
+    assert src not in pending
+    assert CERT_SHA in pending
+    restored = stamp_hashes(pending, apk, src)
+    assert src in restored
+    assert SRC_PENDING not in restored
     assert "versionCode 158" not in out.split("What’s new", 1)[0] if "What’s new" in out else "versionCode 158" not in out.splitlines()[0]
     notes_min = "- Minimum **Android 8.0 (API 26)**; **versionCode 158** / versionName 1.3.6\n"
     notes_out = stamp_version(notes_min, 159, "2026-11-12")

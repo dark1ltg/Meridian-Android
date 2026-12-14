@@ -1383,6 +1383,10 @@ def _window_unrepresentative(pcm: np.ndarray, profile: object) -> bool:
     est = energy_stats(np.asarray(pcm, dtype=np.float32))
     if float(est.get("peak_gap", 0.0)) > 0.32 and float(getattr(profile, "onset_rate", 0.0) or 0.0) < 1.4:
         return True
+    from meridian.acoustic import lone_spike
+
+    if lone_spike(est):
+        return True
     if bool(getattr(profile, "unstable", False)) or float(getattr(profile, "variation", 0.0) or 0.0) > 0.32:
         return True
     if float(getattr(profile, "tonal", 0.5) or 0.5) < 0.38 and float(getattr(profile, "flux", 0.0) or 0.0) > 0.55:
@@ -1395,7 +1399,19 @@ def _octave_fold_bpm(bpm: float, ref: float) -> float:
     cands = [c for c in cands if 40.0 <= c <= 220.0]
     if not cands:
         return float(bpm)
-    return float(min(cands, key=lambda c: abs(c - float(ref))))
+    # Equal distance (90 vs 180 around 135) must not keep the raw octave.
+    return float(min(cands, key=lambda c: (abs(c - float(ref)), c)))
+
+
+def _bpm_pair_agrees(a: float, b: float, tol: float = 10.0) -> bool:
+    """True when two tempos match, or one is within tol of the other's half/double."""
+    a = float(a)
+    b = float(b)
+    if abs(a - b) <= tol:
+        return True
+    if abs(a - 2.0 * b) <= tol or abs(b - 2.0 * a) <= tol:
+        return True
+    return False
 
 
 def agree_section_bpm(profiles: list[object]) -> tuple[float | None, float | None]:
@@ -1407,13 +1423,31 @@ def agree_section_bpm(profiles: list[object]) -> tuple[float | None, float | Non
     ]
     if not pairs:
         return None, None
+    # One surviving section is thin evidence when other sections were heard.
     if len(pairs) == 1:
+        if len(profiles) >= 2:
+            return None, None
         bpm, cons = pairs[0]
         if cons < 0.50:
             return None, None
         return bpm, float(np.clip(cons, 0.0, 1.0))
     raw = [b for b, _c in pairs]
-    ref = float(np.median(raw))
+    if not all(
+        _bpm_pair_agrees(raw[i], raw[j])
+        for i in range(len(raw))
+        for j in range(i + 1, len(raw))
+    ):
+        return None, None
+    # Fold onto a pulse the sections actually reported. The raw median of an
+    # even half/double pair sits between the two octaves and agrees with neither.
+    ref = min(
+        raw,
+        key=lambda r: (
+            -sum(1 for b in raw if abs(b - r) <= 10.0),
+            abs(r - float(np.median(raw))),
+            r,
+        ),
+    )
     folded = [_octave_fold_bpm(b, ref) for b in raw]
     spread = float(max(folded) - min(folded))
     mean_cons = float(np.mean([c for _b, c in pairs]))
@@ -2102,6 +2136,8 @@ def _decode_pcm_with_fallback_inner(
                         continue
                     replaced = False
                     for delta in (3.0, -3.0, 6.0):
+                        if decode_abort_requested():
+                            return None, False, None, None
                         if extra_budget <= 0:
                             break
                         new_start = _clamp_seek_s(float(start_s) + delta, dur_s, SECTION_WINDOW_S)
@@ -2118,6 +2154,8 @@ def _decode_pcm_with_fallback_inner(
                         pcm2 = _decode_pcm(
                             path, start_s=new_start, duration_s=SECTION_WINDOW_S
                         )
+                        if decode_abort_requested():
+                            return None, False, None, None
                         if pcm2 is None or not _pcm_signal_ok(pcm2):
                             continue
                         prof2 = build_profile(pcm2)
@@ -2135,6 +2173,8 @@ def _decode_pcm_with_fallback_inner(
                     )
                     extra_budget -= 1
                     pcm3 = _decode_pcm(path, start_s=extra_start, duration_s=4.0)
+                    if decode_abort_requested():
+                        return None, False, None, None
                     if pcm3 is None or not _pcm_signal_ok(pcm3):
                         continue
                     prof3 = build_profile(pcm3)
@@ -2142,6 +2182,8 @@ def _decode_pcm_with_fallback_inner(
                     if _profile_stability(prof3) > _profile_stability(role_profiles[role]):
                         role_pcm[role] = pcm3
                         role_profiles[role] = prof3
+            if decode_abort_requested():
+                return None, False, None, None
             # Prefer mid buffer for callers that still want a PCM handle.
             rep_role = (
                 "mid"

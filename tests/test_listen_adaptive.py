@@ -6,15 +6,22 @@ import json
 
 import numpy as np
 
+from pathlib import Path
+from unittest.mock import patch
+
 from meridian.acoustic import SAMPLERATE, AcousticProfile, build_profile, infer_timbre_source
 from meridian.features import (
     _align_detected_to_tag,
+    _decode_pcm_with_fallback,
     _sections_agree,
     _window_unrepresentative,
     agree_section_bpm,
+    clear_decode_abort,
+    request_decode_abort,
     section_disagreement,
     shape_note_from_roles,
 )
+from meridian.library import Library
 
 
 def _prof(**kwargs) -> AcousticProfile:
@@ -95,6 +102,30 @@ def test_bpm_agreement_and_half_double() -> None:
         ]
     )
     assert disagree[0] is None
+    half = agree_section_bpm(
+        [
+            _prof(bpm=90.0, onset_consistency=0.8),
+            _prof(bpm=180.0, onset_consistency=0.8),
+        ]
+    )
+    assert half[0] == 90.0
+    folded = agree_section_bpm(
+        [
+            _prof(bpm=80.0, onset_consistency=0.8),
+            _prof(bpm=160.0, onset_consistency=0.82),
+        ]
+    )
+    assert folded[0] == 80.0
+    thin = agree_section_bpm(
+        [
+            _prof(bpm=None, onset_consistency=0.8),
+            _prof(bpm=90.0, onset_consistency=0.7),
+            _prof(bpm=None, onset_consistency=0.8),
+        ]
+    )
+    assert thin[0] is None
+    single = agree_section_bpm([_prof(bpm=90.0, onset_consistency=0.7)])
+    assert single[0] == 90.0
     assert _align_detected_to_tag(90.0, 180.0) == 90.0
     assert _align_detected_to_tag(None, 118.0) == 118.0
 
@@ -125,6 +156,86 @@ def test_single_sting_does_not_own_kinetic() -> None:
     sting[n // 2 : n // 2 + sr // 20] = 0.95
     pb = build_profile(body)
     ps = build_profile(sting)
+    from meridian.acoustic import energy_stats, lone_spike, normalize_analysis_loudness
+
+    sting_n, _raw = normalize_analysis_loudness(sting)
+    est = energy_stats(sting_n)
+    # The 0.2 s hop dilutes a 50 ms hit; the short-hop spike gate must still fire.
+    assert float(est.get("peak_gap", 0.0)) < 0.22
+    assert lone_spike(est)
     # A lone spike may lift Kinetic a little, not turn a still body into a drop.
     assert ps.energy < 0.62
-    assert ps.energy < pb.energy + 0.28
+    assert ps.energy < pb.energy + 0.12
+
+
+def test_adaptive_cancel_does_not_return_a_merged_listen() -> None:
+    clear_decode_abort()
+    calls: list[tuple[float, float]] = []
+
+    def decode(path, start_s=0.0, duration_s=12.0):
+        if __import__("meridian.features", fromlist=["decode_abort_requested"]).decode_abort_requested():
+            calls.append((round(float(start_s), 2), float(duration_s)))
+            return None
+        calls.append((round(float(start_s), 2), float(duration_s)))
+        dur = max(512, int(SAMPLERATE * float(duration_s)))
+        t = np.arange(dur, dtype=np.float32) / SAMPLERATE
+        if abs(float(start_s) - 3.0) < 0.01:
+            request_decode_abort()
+        if float(start_s) < 12.0:
+            pcm = np.zeros(dur, dtype=np.float32)
+            pcm[::180] = 0.008
+            return pcm
+        return (0.25 * np.sin(2 * np.pi * 330 * t)).astype(np.float32)
+
+    with patch("meridian.features._decode_pcm", side_effect=decode), patch(
+        "meridian.features._audible_span_offset", return_value=(0.0, "ok")
+    ):
+        pcm, partial, profile, edge = _decode_pcm_with_fallback("song.mp3", duration_ms=180000)
+    assert any(abs(start - 3.0) < 0.01 for start, _dur in calls)
+    assert pcm is None
+    assert profile is None
+    assert partial is False
+    assert edge is None
+    clear_decode_abort()
+
+
+def test_later_pcm_listen_clears_section_arc(tmp_path: Path) -> None:
+    lib = Library(tmp_path / "lib.sqlite")
+    track_id = lib.upsert_track(
+        {
+            "path": str(tmp_path / "a.mp3"),
+            "title": "a",
+            "artist": "b",
+            "album": "",
+            "duration_ms": 180000,
+        }
+    )
+    lib.set_analyzed_mood(
+        track_id,
+        0.4,
+        0.5,
+        90.0,
+        confidence=0.7,
+        low_trust=False,
+        confidence_note="pcm",
+        section_arc='{"old":1}',
+        bpm_confidence=0.8,
+    )
+    lib.set_analyzed_mood(
+        track_id,
+        0.41,
+        0.51,
+        None,
+        confidence=0.6,
+        low_trust=False,
+        confidence_note="pcm2",
+        section_arc=None,
+        bpm_confidence=None,
+    )
+    row = lib.conn.execute(
+        "SELECT section_arc, bpm_confidence FROM tracks WHERE id = ?",
+        (track_id,),
+    ).fetchone()
+    assert row["section_arc"] is None
+    assert row["bpm_confidence"] is None
+    lib.close()

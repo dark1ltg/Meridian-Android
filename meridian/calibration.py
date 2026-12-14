@@ -96,7 +96,10 @@ def archetype_pcm(name: str) -> np.ndarray:
     if name == "metal_buzz":
         t = np.arange(int(SAMPLERATE * seconds), dtype=np.float32) / SAMPLERATE
         buzz = np.sign(np.sin(2 * np.pi * 82 * t)) * 0.22
-        return (buzz + _clicks(seconds, period_s=0.20, amp=0.35)).astype(np.float32)
+        # 0.25 s clicks at this level are audible to aubio; the older 0.20 s
+        # / 0.35 amp clicks produced one onset and no BPM, so a miss gate
+        # could not tell a detector failure from an unhearable fixture.
+        return (buzz + _clicks(seconds, period_s=0.25, amp=0.70)).astype(np.float32)
     raise KeyError(name)
 
 

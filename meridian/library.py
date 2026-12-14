@@ -413,7 +413,7 @@ class Library:
                         timbre_flag = ?,
                         timbre_source = ?,
                         steer_weight = ?,
-                        section_arc = COALESCE(?, section_arc),
+                        section_arc = ?,
                         bpm_confidence = ?,
                         analyzed = 1
                     WHERE id = ?

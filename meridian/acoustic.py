@@ -477,16 +477,52 @@ def energy_stats(pcm: np.ndarray) -> dict[str, float]:
     peak_n = float(np.clip(np.log10(peak * 40 + 1e-6) / 1.6 + 0.55, 0.04, 0.96))
     median = float(np.median(arr))
     median_n = float(np.clip(np.log10(median * 40 + 1e-6) / 1.6 + 0.55, 0.04, 0.96))
+    spike_gap, spike_hot = _short_spike_stats(mono)
     return {
         "mean": mean_n,
         "std": float(np.clip(std / (mean + 1e-6), 0.0, 1.5)),
         "peak": peak_n,
         "median": median_n,
         "peak_gap": float(np.clip(peak_n - median_n, 0.0, 1.0)),
+        "spike_gap": spike_gap,
+        "spike_hot": spike_hot,
         "range": float(np.clip(rng / (mean + 1e-6), 0.0, 2.0)),
         "trend": trend,
         "consistency": consistency,
     }
+
+
+def _short_spike_stats(mono: np.ndarray) -> tuple[float, float]:
+    """25 ms hop gap and the share of hops near that short peak.
+
+    A 50 ms sting is shorter than the 0.2 s loudness hop, so the long
+    peak_gap can stay under the Kinetic damping gate. Short hops still
+    see the spike, and a lone sting lights only a few of them.
+    """
+    hop = max(32, int(SAMPLERATE * 0.025))
+    if mono.size < hop * 4:
+        return 0.0, 1.0
+    vals = [
+        float(np.sqrt(np.mean(np.square(mono[i : i + hop])) + 1e-12))
+        for i in range(0, mono.size - hop + 1, hop)
+    ]
+    arr = np.asarray(vals, dtype=np.float64)
+    peak = float(np.max(arr))
+    median = float(np.median(arr))
+    peak_n = float(np.clip(np.log10(peak * 40 + 1e-6) / 1.6 + 0.55, 0.04, 0.96))
+    median_n = float(np.clip(np.log10(median * 40 + 1e-6) / 1.6 + 0.55, 0.04, 0.96))
+    thr = median + 0.55 * (peak - median)
+    hot = float(np.mean(arr >= thr)) if peak > median else 0.0
+    return float(np.clip(peak_n - median_n, 0.0, 1.0)), hot
+
+
+def lone_spike(est: dict[str, float]) -> bool:
+    """True when one short burst stands above an otherwise steady body.
+
+    Repeated hits can also raise the long peak_gap. Those stay Kinetic.
+    A lone sting lights only a few 25 ms hops.
+    """
+    return float(est.get("spike_gap", 0.0)) >= 0.12 and float(est.get("spike_hot", 1.0)) <= 0.03
 
 
 
@@ -860,7 +896,7 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
     # Keep ZCR light: high-frequency tones cross zero often without being more Kinetic.
     flux_w = 0.28
     onset_w = 0.40
-    if float(est.get("peak_gap", 0.0)) > 0.22:
+    if float(est.get("peak_gap", 0.0)) > 0.22 or lone_spike(est):
         # Isolated spike: flux/onset from one hit should not own Kinetic.
         flux_w = 0.14
         onset_w = 0.28
@@ -903,7 +939,7 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
     # One explosive hop should not stand in for the body: Kinetic follows the
     # median loudness, with only a clipped share of a lone peak.
     body_n = median_n
-    if peak_gap > 0.22:
+    if float(est.get("peak_gap", 0.0)) > 0.22 or lone_spike(est):
         peak_n = median_n + 0.22 * (peak_n - median_n)
         crest_n = float(np.clip(0.45 * crest_n + 0.55 * 0.35, 0.05, 0.95))
     rms_c = float(np.clip(est["consistency"], 0.0, 1.0))
@@ -924,6 +960,13 @@ def build_profile(pcm: np.ndarray, samplerate: int = SAMPLERATE) -> AcousticProf
         )
     )
     energy = float(np.clip(0.12 + (energy - 0.12) * motion_scale, 0.03, 0.97))
+    if lone_spike(est):
+        # Short-hop gap still sees a sting the 0.2 s hop dilutes. Keep the
+        # lift small so one hit cannot stand in for the body's Kinetic.
+        spike_tax = float(est.get("spike_gap", peak_gap)) * (
+            1.0 - float(est.get("spike_hot", 0.0))
+        )
+        energy = float(np.clip(energy - 0.85 * spike_tax, 0.03, 0.97))
 
     # np.clip does not scrub NaN — never leak non-finite moods.
     if not np.isfinite(valence):
